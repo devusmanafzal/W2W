@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToolMatch - Find Your Perfect Microsoft Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #ffffff;
+            color: #2c2c2c;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        nav {
+            padding: 2rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #2c2c2c;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-links a:hover {
+            color: #2c2c2c;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 6rem 3rem;
+            text-align: center;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            letter-spacing: -2px;
+            color: #2c2c2c;
+        }
+
+        .hero .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+        }
+
+        .hero p {
+            font-size: 1rem;
+            color: #888;
+            max-width: 600px;
+            margin: 0 auto 3rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            margin-bottom: 0;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #2c2c2c;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 4rem 3rem;
+        }
+
+        .section-header {
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .section-header p {
+            color: #888;
+            font-size: 1rem;
+        }
+
+        /* Tiles Grid */
+        .tiles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 2rem;
+        }
+
+        .tile {
+            background: #fafafa;
+            border: 1px solid #efefef;
+            padding: 2.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tile:hover {
+            background: #f5f5f5;
+            border-color: #ddd;
+            transform: translateY(-2px);
+        }
+
+        .tile-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .tile-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c2c2c;
+            margin-bottom: 0.5rem;
+        }
+
+        .tile-subtitle {
+            font-size: 0.85rem;
+            color: #999;
+            font-weight: 500;
+        }
+
+        .status-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.35rem 0.7rem;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .status-badge.live {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-badge.cooking {
+            background: #fff8e1;
+            color: #f57f17;
+        }
+
+        .tile-description {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            line-height: 1.7;
+        }
+
+        .tile-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid #efefef;
+        }
+
+        .tile-link {
+            color: #2c2c2c;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.3s;
+        }
+
+        .tile-link:hover {
+            transform: translateX(4px);
+        }
+
+        .tile-icon {
+            font-size: 2rem;
+        }
+
+        /* Cooking section */
+        .tiles-grid.cooking {
+            opacity: 0.7;
+        }
+
+        /* Footer */
+        footer {
+            padding: 3rem;
+            text-align: center;
+            color: #999;
+            font-size: 0.9rem;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            nav {
+                flex-direction: column;
+                gap: 1.5rem;
+            }
+
+            .nav-links {
+                gap: 1.5rem;
+            }
+
+            .stats {
+                gap: 2rem;
+            }
+
+            .container {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">TOOLMATCH</div>
+        <ul class="nav-links">
+            <li><a href="#scenarios">Tools</a></li>
+            <li><a href="#guide">Guide</a></li>
+            <li><a href="#about">About</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero -->
+    <div class="hero">
+        <h1>Choose Wisely</h1>
+        <div class="subtitle">Master Microsoft's ecosystem</div>
+        <p>Clear guidance on which tool to use. No confusion. No regrets.</p>
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Live Tools</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number">3</div>
+                <div class="stat-label">Coming Soon</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="section-header">
+            <h2 id="scenarios">Explore Scenarios</h2>
+            <p>Click on any scenario to get detailed guidance</p>
+        </div>
+
+        <div class="tiles-grid">
+            <!-- Live -->
+            <div class="tile">
+                <div class="tile-top">
+                    <div>
+                        <div class="tile-title">Copilot Chat vs Cowork</div>
+                        <div class="tile-subtitle">Messaging & collaboration</div>
+                    </div>
+                    <div class="tile-icon">💬</div>
+                </div>
+                <p class="tile-description">Quick answers or team collaboration? Learn the nuances between Chat's focused interactions and Cowork's shared spaces.</p>
+                <div class="tile-footer">
+                    <a href="#" class="tile-link">Explore <span>→</span></a>
+                    <span class="status-badge live">Live</span>
+                </div>
+            </div>
+
+            <div class="tile">
+                <div class="tile-top">
+                    <div>
+                        <div class="tile-title">Where to Store Files</div>
+                        <div class="tile-subtitle">Local, OneDrive, SharePoint</div>
+                    </div>
+                    <div class="tile-icon">📁</div>
+                </div>
+                <p class="tile-description">Navigate the confusing world of file storage. We break down local machine, OneDrive, SharePoint, and non-approved options.</p>
+                <div class="tile-footer">
+                    <a href="#" class="tile-link">Explore <span>→</span></a>
+                    <span class="status-badge live">Live</span>
+                </div>
+            </div>
+
+            <div class="tile">
+                <div class="tile-top">
+                    <div>
+                        <div class="tile-title">Scout Essentials</div>
+                        <div class="tile-subtitle">Research & discovery</div>
+                    </div>
+                    <div class="tile-icon">🔍</div>
+                </div>
+                <p class="tile-description">Understand Scout's unique positioning in your Microsoft toolkit and when it shines versus other alternatives.</p>
+                <div class="tile-footer">
+                    <a href="#" class="tile-link">Explore <span>→</span></a>
+                    <span class="status-badge live">Live</span>
+                </div>
+            </div>
+
+            <div class="tile">
+                <div class="tile-top">
+                    <div>
+                        <div class="tile-title">Forms & Quizzes</div>
+                        <div class="tile-subtitle">Data collection strategies</div>
+                    </div>
+                    <div class="tile-icon">📝</div>
+                </div>
+                <p class="tile-description">When to use Microsoft Forms, Copilot forms, or third-party alternatives for surveys and feedback collection.</p>
+                <div class="tile-footer">
+                    <a href="#" class="tile-link">Explore <span>→</span></a>
+                    <span class="status-badge live">Live</span>
+                </div>
+            </div>
+
+            <div class="tile">
+                <div class="tile-top">
+                    <div>
+                        <div class="tile-title">Email Management</div>
+                        <div class="tile-subtitle">Outlook best practices</div>
+                    </div>
+                    <div class="tile-icon">✉️</div>
+                </div>
+                <p class="tile-description">Master Outlook workflows and integration patterns to stay on top of your inbox and collaboration.</p>
+                <div class="tile-footer">
+                    <a href="#" class="tile-link">Explore <span>→</span></a>
+                    <span class="status-badge live">Live</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cooking Section -->
+        <div class="section-header" style="margin-top: 4rem;">
+            <h2>Coming Soon</h2>
+            <p>Exciting scenarios in development</p>
+        </div>
+
+        <div class="tiles-grid cooking">
+            <div class="tile">
+                <div class="tile-top">
+                    <div>
+                        <div class="tile-title">Teams vs Stream</div>
+                        <div class="tile-subtitle">Video management</div>
+                    </div>
+                    <div class="tile-icon">🎥</div>
+                </div>
+                <p class="tile-description">Comprehensive guide to choosing between Teams and Stream for different video scenarios.</p>
+                <div class="tile-footer">
+                    <a href="#" class="tile-link">Learn more <span>→</span></a>
+                    <span class="status-badge cooking">Cooking</span>
+                </div>
+            </div>
+
+            <div class="tile">
+                <div class="tile-top">
+                    <div>
+                        <div class="tile-title">Permissions & Security</div>
+                        <div class="tile-subtitle">Access control guide</div>
+                    </div>
+                    <div class="tile-icon">🔐</div>
+                </div>
+                <p class="tile-description">Understanding roles, permissions, and security across OneDrive, Teams, and SharePoint.</p>
+                <div class="tile-footer">
+                    <a href="#" class="tile-link">Learn more <span>→</span></a>
+                    <span class="status-badge cooking">Cooking</span>
+                </div>
+            </div>
+
+            <div class="tile">
+                <div class="tile-top">
+                    <div>
+                        <div class="tile-title">Calendar Mastery</div>
+                        <div class="tile-subtitle">Outlook scheduling</div>
+                    </div>
+                    <div class="tile-icon">📅</div>
+                </div>
+                <p class="tile-description">Advanced techniques for managing complex schedules and cross-team coordination.</p>
+                <div class="tile-footer">
+                    <a href="#" class="tile-link">Learn more <span>→</span></a>
+                    <span class="status-badge cooking">Cooking</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 ToolMatch. Navigating Microsoft's ecosystem, one decision at a time.</p>
+    </footer>
+</body>
+</html>

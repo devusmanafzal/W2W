@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Which Copilot should I use?</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<script>
+  document.documentElement.setAttribute(
+    'data-theme',
+    localStorage.getItem('toolmatch-theme') || 'dark'
+  );
+</script>
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   Dark by default, with a manual light/dark mode control.
+   Only CSS variables + logical properties are used in layout
+   rules so the sheet stays direction- and theme-agnostic.
+   ============================================================ */
+:root{
+  --bg:#F7F9FC;
+  --bg-tint:#EDF2FA;
+  --surface:#FFFFFF;
+  --surface-2:#F2F6FC;
+  --text:#18212F;
+  --muted:#535F78;
+  --border:#DDE5F0;
+  --border-strong:#C3CFE2;
+  --shadow:0 1px 2px rgba(20,32,54,.06), 0 8px 24px rgba(20,32,54,.07);
+  --shadow-lift:0 2px 6px rgba(20,32,54,.09), 0 14px 38px rgba(20,32,54,.12);
+  --accent:#2159C9;
+  --accent-2:#0E8F86;
+  --accent-soft:#E7EFFD;
+  --accent-ink:#17408F;
+  --focus:#1668D8;
+  --radius:16px;
+  --radius-sm:11px;
+  --measure:680px;
+  --dur:250ms;
+}
+html[data-theme="dark"]{
+    --bg:#0E1420;
+    --bg-tint:#131C2B;
+    --surface:#18212F;
+    --surface-2:#1F2A3B;
+    --text:#E9EEF7;
+    --muted:#A9B5C9;
+    --border:#2B3749;
+    --border-strong:#3C4B62;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.34);
+    --shadow-lift:0 2px 6px rgba(0,0,0,.45), 0 14px 38px rgba(0,0,0,.45);
+    --accent:#7FB0FF;
+    --accent-2:#5FD6C6;
+    --accent-soft:#1D2B45;
+    --accent-ink:#BBD4FF;
+    --focus:#8FBCFF;
+}
+
+/* Per-result accent hues, so the four outcomes feel distinct. */
+.res-chat     { --r1:#2563EB; --r2:#38BDF8; --r-ink:#174EA6; --r-soft:#E6F0FE; }
+.res-cowork   { --r1:#4338CA; --r2:#2563EB; --r-ink:#312BA0; --r-soft:#EAE9FC; }
+.res-scheduled{ --r1:#0D8F7E; --r2:#3FA34D; --r-ink:#0A6B60; --r-soft:#E2F5F0; }
+.res-scout    { --r1:#B45309; --r2:#7C3AED; --r-ink:#8C4109; --r-soft:#FBEEDF; }
+html[data-theme="dark"] .res-chat     { --r1:#5B9BFF; --r2:#63CCF7; --r-ink:#A9CBFF; --r-soft:#182A46; }
+html[data-theme="dark"] .res-cowork   { --r1:#8B84FF; --r2:#6FA5FF; --r-ink:#C0BAFF; --r-soft:#211F44; }
+html[data-theme="dark"] .res-scheduled{ --r1:#3FCFB9; --r2:#6ED37A; --r-ink:#96E9DA; --r-soft:#12312D; }
+html[data-theme="dark"] .res-scout    { --r1:#F0A64B; --r2:#A98BF5; --r-ink:#F3C58A; --r-soft:#33240F; }
+
+*,*::before,*::after{ box-sizing:border-box; }
+
+html,body{ margin:0; padding:0; }
+body{
+  background:
+    radial-gradient(1100px 520px at 50% -240px, var(--bg-tint), transparent 70%),
+    var(--bg);
+  color:var(--text);
+  font-family:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size:17px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow-wrap:break-word;   /* no long string can push a horizontal scrollbar */
+}
+.theme-toggle{
+  position:fixed;
+  inset-block-start:16px;
+  inset-inline-end:16px;
+  z-index:90;
+  inline-size:44px;
+  block-size:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid var(--border);
+  border-radius:50%;
+  background:var(--surface);
+  color:var(--text);
+  box-shadow:var(--shadow);
+  cursor:pointer;
+  font:inherit;
+  font-size:1.15rem;
+}
+.theme-toggle:hover{ border-color:var(--accent); background:var(--surface-2); }
+code{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size:.92em;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:5px;
+  padding-inline:5px; padding-block:1px;
+}
+
+.wrap{
+  inline-size:100%;
+  max-inline-size:760px;
+  margin-inline:auto;
+  padding-inline:20px;
+  padding-block:28px 12px;
+  flex:1 0 auto;
+  display:flex;
+  flex-direction:column;
+}
+
+h1,h2,h3,h4{ line-height:1.25; margin:0; font-weight:640; letter-spacing:-.011em; }
+p{ margin:0 0 1em; max-inline-size:var(--measure); }
+p:last-child{ margin-block-end:0; }
+ol,ul{ margin:0 0 1em; padding-inline-start:1.35em; max-inline-size:var(--measure); }
+li{ margin-block-end:.5em; }
+li:last-child{ margin-block-end:0; }
+strong{ font-weight:650; }
+em{ color:var(--muted); }
+
+:focus-visible{
+  outline:3px solid var(--focus);
+  outline-offset:3px;
+  border-radius:6px;
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  font:inherit;
+  font-weight:600;
+  cursor:pointer;
+  border:1px solid transparent;
+  border-radius:999px;
+  padding-block:13px;
+  padding-inline:26px;
+  background:var(--surface);
+  color:var(--text);
+  transition:transform var(--dur) ease, box-shadow var(--dur) ease, background-color var(--dur) ease;
+}
+.btn-primary{
+  background-image:linear-gradient(105deg, var(--accent), var(--accent-2));
+  color:#fff;
+  border-color:transparent;
+  box-shadow:var(--shadow);
+  font-size:1.06rem;
+  padding-block:15px;
+  padding-inline:38px;
+}
+html[data-theme="dark"] .btn-primary{ color:#0B1220; }
+.btn-primary:hover{ transform:translateY(-1px); box-shadow:var(--shadow-lift); }
+.btn-ghost{
+  background:transparent;
+  border-color:var(--border-strong);
+  color:var(--muted);
+  padding-block:9px;
+  padding-inline:18px;
+  font-size:.95rem;
+}
+.btn-ghost:hover{ color:var(--text); border-color:var(--accent); background:var(--surface); }
+.btn-link{
+  background:none; border:none; font:inherit; color:var(--accent-ink);
+  text-decoration:underline; text-underline-offset:3px; cursor:pointer; padding:6px 2px;
+}
+.btn-link:hover{ color:var(--accent); }
+
+/* ---------- Screens & motion ---------- */
+.screen{ display:none; }
+.screen.is-active{ display:block; }
+.anim-in{ animation:slidein var(--dur) ease both; }
+@keyframes slidein{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+@keyframes popin{ from{ opacity:0; transform:scale(.92); } to{ opacity:1; transform:none; } }
+
+/* ---------- Landing ---------- */
+.intro{ text-align:center; padding-block:34px 10px; }
+.intro h1{
+  font-size:clamp(1.85rem, 6.2vw, 2.7rem);
+  background-image:linear-gradient(100deg, var(--accent), var(--accent-2));
+  -webkit-background-clip:text; background-clip:text;
+  color:transparent;
+  padding-block-end:.08em;
+}
+.intro .sub{
+  font-size:clamp(1.05rem,3.4vw,1.22rem);
+  font-weight:600;
+  margin-block:14px 10px;
+  margin-inline:auto;
+  max-inline-size:34ch;
+}
+.intro .reassure{
+  color:var(--muted);
+  margin-inline:auto;
+  max-inline-size:46ch;
+  font-size:1rem;
+}
+.intro .cta{ margin-block-start:30px; }
+.intro .secondary{ margin-block-start:18px; }
+.mark{
+  inline-size:56px; block-size:56px; margin-inline:auto; margin-block-end:22px;
+  border-radius:18px;
+  background-image:linear-gradient(135deg, var(--accent), var(--accent-2));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--shadow);
+}
+.mark svg{ inline-size:30px; block-size:30px; }
+
+/* ---------- Progress ---------- */
+.progress{ margin-block-end:26px; }
+.dots{ display:flex; gap:7px; align-items:center; }
+.dot{
+  block-size:6px; flex:1 1 0; border-radius:999px; background:var(--border-strong);
+  transition:background-color var(--dur) ease;
+}
+.dot.done{ background-image:linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.dot.current{ background-image:linear-gradient(90deg, var(--accent), var(--accent-2)); opacity:.55; }
+.progress-meta{
+  display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+  margin-block-start:10px; font-size:.86rem; color:var(--muted);
+}
+.progress-meta .step{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+/* ---------- Question ---------- */
+.q-kicker{ font-size:.82rem; letter-spacing:.09em; text-transform:uppercase; color:var(--accent-ink); font-weight:700; }
+.q-title{ font-size:clamp(1.42rem,4.9vw,2rem); margin-block:10px 8px; max-inline-size:var(--measure); }
+.q-help{ color:var(--muted); font-size:1rem; margin-block-end:22px; max-inline-size:var(--measure); }
+.options{ display:grid; gap:12px; margin-block-start:20px; }
+.opt{
+  display:flex; align-items:flex-start; gap:14px;
+  inline-size:100%;
+  text-align:start;
+  font:inherit;
+  color:var(--text);
+  background:var(--surface);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius);
+  padding-block:17px; padding-inline:18px;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  transition:border-color var(--dur) ease, transform var(--dur) ease, box-shadow var(--dur) ease, background-color var(--dur) ease;
+  min-block-size:62px;
+}
+.opt:hover{ border-color:var(--accent); transform:translateY(-2px); box-shadow:var(--shadow-lift); }
+.opt[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent-soft); }
+.opt .key{
+  flex:0 0 auto;
+  inline-size:30px; block-size:30px; border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--surface-2); color:var(--muted);
+  font-size:.86rem; font-weight:700;
+  border:1px solid var(--border);
+  margin-block-start:2px;
+}
+.opt:hover .key, .opt[aria-pressed="true"] .key{
+  background-image:linear-gradient(135deg, var(--accent), var(--accent-2));
+  color:#fff; border-color:transparent;
+}
+html[data-theme="dark"] .opt:hover .key,
+html[data-theme="dark"] .opt[aria-pressed="true"] .key{ color:#0B1220; }
+.opt .label{ font-size:1.02rem; font-weight:520; line-height:1.5; }
+.nav-row{ display:flex; gap:10px; align-items:center; margin-block-start:24px; flex-wrap:wrap; }
+.hint{ color:var(--muted); font-size:.84rem; }
+
+/* ---------- Result ---------- */
+.badge{
+  display:inline-flex; align-items:center; gap:10px;
+  background-image:linear-gradient(105deg, var(--r1), var(--r2));
+  color:#fff;
+  border-radius:999px;
+  padding-block:11px; padding-inline:22px;
+  font-weight:700; font-size:clamp(1.02rem,3.4vw,1.2rem);
+  box-shadow:var(--shadow-lift);
+  animation:popin 380ms cubic-bezier(.2,.9,.3,1.2) both;
+  max-inline-size:100%;
+}
+html[data-theme="dark"] .badge{ color:#0B1220; }
+.badge svg{ inline-size:19px; block-size:19px; flex:0 0 auto; }
+.why{
+  font-size:clamp(1.12rem,3.6vw,1.34rem);
+  font-weight:560; line-height:1.48;
+  margin-block:20px 24px;
+  max-inline-size:var(--measure);
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding-block:20px; padding-inline:20px;
+  margin-block-end:16px;
+  box-shadow:var(--shadow);
+}
+.card h3{
+  font-size:.82rem; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--r-ink, var(--accent-ink)); font-weight:700; margin-block-end:12px;
+}
+.card.alert{
+  border-inline-start:5px solid var(--r1);
+  background:var(--r-soft, var(--surface-2));
+}
+.card.alert p{ font-weight:560; }
+.steps{ counter-reset:s; list-style:none; padding:0; margin:0; }
+.steps li{
+  counter-increment:s;
+  position:relative;
+  padding-inline-start:40px;
+  margin-block-end:12px;
+}
+.steps li:last-child{ margin-block-end:0; }
+.steps li::before{
+  content:counter(s);
+  position:absolute; inset-inline-start:0; inset-block-start:2px;
+  inline-size:26px; block-size:26px; border-radius:50%;
+  background-image:linear-gradient(135deg, var(--r1), var(--r2));
+  color:#fff; font-size:.82rem; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+}
+html[data-theme="dark"] .steps li::before{ color:#0B1220; }
+
+/* Prompt hero */
+.prompt-block{
+  background:var(--surface);
+  border:1.5px solid var(--border-strong);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-lift);
+  margin-block-end:16px;
+  overflow:hidden;
+}
+.prompt-head{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding-block:13px; padding-inline:18px;
+  background-image:linear-gradient(105deg, var(--r1), var(--r2));
+  color:#fff;
+}
+html[data-theme="dark"] .prompt-head{ color:#0B1220; }
+.prompt-head h3{ font-size:.86rem; letter-spacing:.08em; text-transform:uppercase; color:inherit; margin:0; font-weight:700; }
+.copy-btn{
+  font:inherit; font-size:.87rem; font-weight:650; cursor:pointer;
+  background:rgba(255,255,255,.92); color:#1b2434;
+  border:none; border-radius:999px; padding-block:7px; padding-inline:16px;
+  transition:transform var(--dur) ease, background-color var(--dur) ease;
+}
+.copy-btn:hover{ transform:translateY(-1px); background:#fff; }
+.copy-btn.done{ background:#0f5132; color:#fff; }
+.prompt-body{ padding-block:18px; padding-inline:18px; }
+.prompt-text{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size:.93rem; line-height:1.68;
+  white-space:pre-wrap; overflow-wrap:anywhere;
+  margin:0; color:var(--text);
+}
+.prompt-text + .prompt-text{ margin-block-start:14px; padding-block-start:14px; border-block-start:1px dashed var(--border-strong); }
+.prompt-note{ font-size:.92rem; color:var(--muted); margin-block-start:14px; }
+
+/* Five-part brief */
+.brief{ display:grid; gap:10px; }
+.brief div{
+  background:var(--surface-2); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding-block:11px; padding-inline:14px;
+  font-size:.97rem;
+}
+.brief b{ color:var(--r-ink, var(--accent-ink)); }
+
+/* Cost */
+.cost{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; font-size:1.02rem; }
+.cost .tier{
+  font-weight:700; text-transform:uppercase; letter-spacing:.07em; font-size:.78rem;
+  background:var(--r-soft, var(--surface-2)); color:var(--r-ink, var(--accent-ink));
+  border-radius:999px; padding-block:4px; padding-inline:11px;
+}
+
+/* Expandables */
+details{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); margin-block-end:12px; overflow:hidden;
+}
+details > summary{
+  cursor:pointer; list-style:none; padding-block:14px; padding-inline:18px;
+  font-weight:620; display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+details > summary::-webkit-details-marker{ display:none; }
+details > summary::after{ content:"+"; font-size:1.25rem; color:var(--muted); line-height:1; }
+details[open] > summary::after{ content:"–"; }
+details > summary:hover{ color:var(--accent-ink); }
+.details-body{ padding-block:0 18px; padding-inline:18px; border-block-start:1px solid var(--border); padding-block-start:16px; }
+.answer-list{ list-style:none; padding:0; margin:0; }
+.answer-list li{ padding-block:9px; border-block-end:1px dashed var(--border); font-size:.97rem; }
+.answer-list li:last-child{ border-block-end:none; }
+.answer-list .qq{ display:block; color:var(--muted); font-size:.85rem; }
+
+/* Result actions */
+.actions{ display:flex; gap:10px; flex-wrap:wrap; margin-block:22px 8px; }
+
+/* ---------- Modal ---------- */
+.overlay{
+  position:fixed; inset:0; background:rgba(13,20,33,.55);
+  display:none; align-items:flex-start; justify-content:center;
+  padding:18px; overflow:auto; z-index:50;
+}
+.overlay.is-open{ display:flex; }
+.modal{
+  background:var(--bg); color:var(--text);
+  border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:var(--shadow-lift);
+  inline-size:100%; max-inline-size:640px; margin-block:auto;
+  padding-block:22px 24px; padding-inline:22px;
+  animation:slidein var(--dur) ease both;
+}
+.modal-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-block-end:6px; }
+.modal h2{ font-size:1.32rem; }
+.close-x{
+  font:inherit; font-size:1.5rem; line-height:1; cursor:pointer;
+  background:none; border:none; color:var(--muted); padding:2px 8px; border-radius:8px;
+}
+.close-x:hover{ color:var(--text); background:var(--surface-2); }
+.rule-card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding-block:16px; padding-inline:16px; margin-block-start:14px;
+}
+.rule-card h3{ font-size:.82rem; letter-spacing:.09em; text-transform:uppercase; color:var(--accent-ink); margin-block-end:10px; }
+.verb{ font-weight:700; }
+.verb-chat{ color:#2563EB; } .verb-cowork{ color:#4338CA; } .verb-scout{ color:#B45309; }
+html[data-theme="dark"] .verb-chat{ color:#7FB0FF; }
+html[data-theme="dark"] .verb-cowork{ color:#9C95FF; }
+html[data-theme="dark"] .verb-scout{ color:#F0A64B; }
+
+/* ---------- Footer ---------- */
+.foot{
+  flex:0 0 auto;
+  margin-block-start:28px;
+  padding-block:14px 18px; padding-inline:20px;
+  border-block-start:1px solid var(--border);
+  color:var(--muted); font-size:.76rem; line-height:1.5;
+  text-align:center;
+}
+.foot p{ margin-inline:auto; }
+.foot a{ color:var(--accent-ink); text-underline-offset:2px; }
+.foot a:hover{ color:var(--accent); }
+
+.sr-only{
+  position:absolute; inline-size:1px; block-size:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+.toast{
+  position:fixed; inset-block-end:20px; inset-inline-start:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#0f5132; color:#fff; border-radius:999px;
+  padding-block:10px; padding-inline:22px; font-size:.92rem; font-weight:600;
+  opacity:0; pointer-events:none; transition:opacity var(--dur) ease, transform var(--dur) ease;
+  z-index:80; box-shadow:var(--shadow-lift);
+}
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ---------- Narrow screens (down to 360px) ---------- */
+@media (max-width:480px){
+  body{ font-size:16px; }
+  .wrap{ padding-inline:14px; padding-block-start:18px; }
+  .opt{ padding-inline:14px; padding-block:15px; gap:11px; }
+  .card, .prompt-body, .details-body{ padding-inline:15px; }
+  .prompt-head{ padding-inline:15px; }
+  .btn-primary{ inline-size:100%; }
+  .actions .btn{ flex:1 1 auto; }
+  .intro{ padding-block-start:14px; }
+}
+
+/* ---------- Print: a clean one-page result ---------- */
+@media print{
+  body{ background:#fff; color:#000; font-size:11.5pt; }
+  .no-print, .progress, .actions, .overlay, .toast, .copy-btn, .btn{ display:none !important; }
+  .wrap{ max-inline-size:none; padding:0; }
+  .card, .prompt-block, details{ box-shadow:none; border:1px solid #bbb; break-inside:avoid; }
+  .badge{ background:none !important; color:#000 !important; border:2px solid #000; box-shadow:none; animation:none; }
+  .prompt-head{ background:none !important; color:#000 !important; border-block-end:1px solid #bbb; }
+  .steps li::before{ background:#000 !important; color:#fff !important; }
+  details{ break-inside:avoid; }
+  details > summary::after{ content:""; }
+  .foot{ border-block-start:1px solid #bbb; margin-block-start:14px; }
+  a{ text-decoration:none; color:#000; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+  }
+  .opt:hover, .btn-primary:hover, .copy-btn:hover{ transform:none; }
+}
+</style>
+</head>
+<body>
+
+<button type="button" class="theme-toggle no-print" id="theme-toggle" aria-label="Switch to light mode">☀️</button>
+
+<main class="wrap">
+
+  <!-- ========================= LANDING ========================= -->
+  <section id="screen-intro" class="screen is-active" aria-labelledby="intro-h">
+    <div class="intro">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 20.5l1.6-4.7A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"></path>
+          <path d="M9.2 10.2h5.6M9.2 13.4h3.6"></path>
+        </svg>
+      </div>
+      <h1 id="intro-h">Which Copilot should I use?</h1>
+      <p class="sub">Six short questions. About a minute. No wrong answers.</p>
+      <p class="reassure"><em>Chat, Cowork and Scout do genuinely different jobs. This just points you at the right one — and shows you how to run it.</em></p>
+      <div class="cta">
+        <button type="button" class="btn btn-primary" id="start-btn">Start</button>
+      </div>
+      <div class="secondary">
+        <button type="button" class="btn-link" data-open-rule>Just tell me the rule</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================= QUESTIONS ========================= -->
+  <section id="screen-quiz" class="screen" aria-labelledby="q-title">
+    <div class="progress">
+      <div class="dots" id="dots" role="progressbar" aria-label="Progress through the questions" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="Question 1 of 6"></div>
+      <div class="progress-meta">
+        <span id="progress-label">Six short questions</span>
+        <span class="step" id="progress-step">1 / 6</span>
+      </div>
+    </div>
+
+    <div id="q-pane">
+      <p class="q-kicker" id="q-kicker">Question 1</p>
+      <h2 class="q-title" id="q-title"></h2>
+      <p class="q-help" id="q-help"></p>
+      <div class="options" id="options" role="group" aria-labelledby="q-title"></div>
+    </div>
+
+    <div class="nav-row">
+      <button type="button" class="btn btn-ghost" id="back-btn">&#8592; Back</button>
+      <button type="button" class="btn btn-ghost" data-open-rule>Just tell me the rule</button>
+      <span class="hint">Pick the closest fit — you can go back.</span>
+    </div>
+  </section>
+
+  <!-- ========================= RESULT ========================= -->
+  <section id="screen-result" class="screen" aria-labelledby="result-badge-text">
+    <div id="result-body"></div>
+    <div class="actions no-print">
+      <button type="button" class="btn btn-primary" id="copy-result-btn">Copy my result</button>
+      <button type="button" class="btn btn-ghost" id="print-btn">Print / Save as PDF</button>
+      <button type="button" class="btn btn-ghost" id="restart-btn">Start over</button>
+      <button type="button" class="btn btn-ghost" data-open-rule>The rule, in one sentence</button>
+    </div>
+  </section>
+
+  <p class="sr-only" id="live" aria-live="polite" role="status"></p>
+</main>
+
+<footer class="foot">
+  <p><strong>Independent educational tool &mdash; not a Microsoft product or official recommendation.</strong> Information may change; verify important decisions with official documentation and your organization&rsquo;s administrators. <a href="./disclaimer.html">Read the full disclaimer</a>.</p>
+</footer>
+
+<!-- ========================= SHORTCUT PANEL ========================= -->
+<div class="overlay no-print" id="rule-overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rule-h">
+    <div class="modal-head">
+      <h2 id="rule-h">The rule, in one sentence</h2>
+      <button type="button" class="close-x" id="rule-close" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="rule-card">
+      <h3>The verb test</h3>
+      <p>Use <span class="verb verb-chat">Chat</span> when you need help. Use <span class="verb verb-cowork">Cowork</span> when you need the work done. Use <span class="verb verb-scout">Scout</span> when you need something to stay on top of work over time.</p>
+      <p><em>Say your task out loud and listen for the verb:</em><br>
+        summarise / explain / draft &rarr; <strong>Chat</strong><br>
+        build / consolidate / prepare / assemble &rarr; <strong>Cowork</strong><br>
+        watch / track / remind / monitor &rarr; <strong>Scout</strong></p>
+    </div>
+
+    <div class="rule-card">
+      <h3>Tells in the request itself</h3>
+      <ul>
+        <li>&ldquo;and&hellip; and&hellip; and&hellip;&rdquo; &rarr; multi-step &rarr; <strong>Cowork</strong></li>
+        <li>&ldquo;all my&hellip;&rdquo; / &ldquo;every&hellip;&rdquo; / &ldquo;the last six months of&hellip;&rdquo; &rarr; broad aggregation &rarr; <strong>Cowork</strong></li>
+        <li>&ldquo;what / when / who / does&hellip;&rdquo; &rarr; a question &rarr; <strong>Chat</strong></li>
+      </ul>
+    </div>
+
+    <div class="rule-card">
+      <h3>Two mistakes worth avoiding</h3>
+      <ul>
+        <li><em>Using Chat for a Cowork job</em> &mdash; you end up prompting repeatedly, copying between apps and assembling the output by hand.</li>
+        <li><em>Using Cowork for a Chat job</em> &mdash; you spend multi-step execution on a question one exchange would have answered.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================================
+   ██  EDIT HERE  ██  QUESTIONS, ANSWERS AND SCORING
+   ----------------------------------------------------------------------------
+   Everything the programme team is likely to want to change lives in the two
+   objects below (QUESTIONS and RESULTS). The logic further down reads them and
+   needs no edits.
+
+   Each option may carry:
+     chat:   <number>   points toward the Copilot Chat outcome
+     cowork: <number>   points toward the Copilot Cowork outcome
+     tier:   'light' | 'medium' | 'heavy'   cost tier reached by this answer
+                                            (the HIGHEST tier across all answers
+                                             is the one shown, on Cowork results)
+     flag:   'recurring' | 'watch' | 'connector' | 'actions'
+             recurring  -> pushes a winning Cowork result to the scheduled variant
+             watch      -> overrides everything and returns the Scout result
+             connector  -> adds the outside-Microsoft-365 line to the prompt
+             actions    -> forces the "let me review before anything is sent"
+                           sentence into the Cowork prompt
+
+   RESOLUTION ORDER (implemented in resolve(), do not reorder casually):
+     1. flag 'watch'                                   -> Scout
+     2. cowork > chat AND flag 'recurring'             -> Cowork, on a schedule
+     3. cowork > chat                                  -> Cowork
+     4. cowork === chat                                -> Chat + "close to the line" note
+     5. otherwise                                      -> Chat
+   ========================================================================== */
+
+var QUESTIONS = [
+  {
+    id: 'outcome',
+    title: 'What do you want at the end?',
+    help: "Think about the moment you'd call this done.",
+    options: [
+      { text: "A quick answer, or some text I'll use myself",                        chat: 2 },
+      { text: "I'm still working it out — I want to think it through",               chat: 2 },
+      { text: "A finished deliverable — a document, deck, workbook, or a set of drafts", cowork: 2 },
+      { text: "Something actually done — mail drafted and sent, meetings moved, records updated", cowork: 2 }
+    ]
+  },
+  {
+    id: 'sources',
+    title: 'Where does the information live?',
+    help: "Count the places you'd have to open.",
+    options: [
+      { text: "It's right in front of me — one thread, one file, one document",       chat: 2,   tier: 'light'  },
+      { text: "A few places — my mail, some files, a meeting",                        cowork: 2, tier: 'medium' },
+      { text: 'Lots of places — "all my…", "every…", "the last six months of…"',      cowork: 3, tier: 'heavy'  },
+      { text: "Inside Microsoft 365, plus a system outside it",                       cowork: 2, tier: 'medium', flag: 'connector' }
+    ]
+  },
+  {
+    id: 'involvement',
+    title: 'Do you want to stay involved while it happens?',
+    help: '',
+    options: [
+      { text: "Yes — I want to steer it turn by turn",                                chat: 2 },
+      { text: "No — I'd rather describe it once and check the result",                cowork: 2 }
+    ]
+  },
+  {
+    id: 'size',
+    title: 'Would you have asked a colleague to spend an afternoon on this?',
+    help: 'The honest version of "is this actually big enough?"',
+    options: [
+      { text: "No — I'd have shouted it over the desk",                               chat: 2 },
+      { text: "Yes — I'd have properly commissioned it",                              cowork: 2 }
+    ]
+  },
+  {
+    id: 'frequency',
+    title: 'How often does this come back?',
+    help: '',
+    options: [
+      { text: "One-off — I just need it done this time" },
+      { text: "It comes back regularly, in roughly the same shape",                   cowork: 1, flag: 'recurring' },
+      { text: "It's not really a task — it's something I need kept an eye on, continuously", flag: 'watch' }
+    ]
+  },
+  {
+    id: 'egress',
+    title: 'Does anything need to leave your hands?',
+    help: 'Sending, posting, moving, or writing into another system.',
+    options: [
+      { text: "No — I just need the thinking or the draft" },
+      { text: "Yes — mail sent, meetings changed, or a record updated somewhere",     cowork: 1, flag: 'actions' }
+    ]
+  }
+];
+
+/* Encouraging micro-labels, one per question. Keep them light. */
+var PROGRESS_LABELS = [
+  'Six short questions',
+  'Nice — five to go',
+  'Four to go',
+  'Halfway there',
+  'Two left',
+  'Last one'
+];
+
+/* --------------------------------------------------------------------------
+   RESULT COPY — the four outcomes.
+   -------------------------------------------------------------------------- */
+var RESULTS = {
+
+  chat: {
+    accent: 'res-chat',
+    badge: 'Use Copilot Chat',
+    why: "This is a conversation, not an assignment. You'd be happy to get the answer in the chat window itself — that's Chat territory.",
+    steps: [
+      'Open Microsoft 365 Copilot and stay in Chat.',
+      'Give it the context it needs — paste the text, or point at the file or thread.',
+      'Ask, read, and refine in the same conversation.',
+      'If you find yourself pasting the same context again and again, stop — the task has already become a Cowork task.'
+    ],
+    promptTitle: 'A prompt starter you can copy',
+    caveat: 'Chat is cheap to try and easy to abandon. No credits are used for a normal Chat turn.',
+    example: {
+      title: 'Policy question answering',
+      body: 'Getting a consistent, source-backed answer out of a procedure or policy document, in one turn.'
+    }
+  },
+
+  cowork: {
+    accent: 'res-cowork',
+    badge: 'Use Copilot Cowork',
+    why: "You know what done looks like, it needs several steps across several sources, and it ends in something you'd hand to someone else.",
+    steps: [
+      'Open the Microsoft 365 Copilot app and switch to Cowork.',
+      "Brief it in five lines (see the template below) — don't prompt it, brief it.",
+      'Read the plan before you approve it. You see every step before any of them runs.',
+      'Approve the sensitive steps as they come up — sending, posting, or writing anywhere pauses and asks.',
+      'Collect the output from OneDrive › Documents › Cowork, in a folder for that session.'
+    ],
+    promptTitle: 'Your brief, ready to fill in and copy',
+    caveat: 'You stay accountable for the outcome — review facts, figures, recipients and actions before you approve or share anything.'
+  },
+
+  scheduled: {
+    accent: 'res-scheduled',
+    badge: 'Use Cowork — and make it repeat',
+    why: "This is a Cowork task that comes back in the same shape. Run it once by hand, then stop re-explaining it.",
+    steps: [
+      "Run it once in Cowork and correct what comes back until it's right.",
+      'Ask Cowork to turn that method into a <strong>skill</strong> — it writes the SKILL.md, scores it, and saves it to OneDrive › Documents › Cowork › skills.',
+      'Refine it once: add your template, your house rules, and the cases you want escalated back to you.',
+      'Schedule it, or call it by name next time. The method and the boundaries already sit in the file.',
+      'Check the output, not the method.'
+    ],
+    promptTitle: 'Two prompts — the first run, then the scheduling turn',
+    worthKnowing: 'Up to 50 custom skills per user · up to 25 scheduled prompts per user, managed on the Automations page.',
+    caveat: "The first run costs the most, in time and in credits. That's fine — it happens once.",
+    example: {
+      title: 'Morning programme pulse',
+      body: '"Every weekday at 07:00, give me a one-page pulse on my truck programme: decisions taken overnight, new blockers, anything waiting on me, and anything that slipped since yesterday. Under 300 words, only what changed."'
+    }
+  },
+
+  scout: {
+    accent: 'res-scout',
+    badge: 'This points to Microsoft Scout',
+    why: "You don't want a task done — you want something watched. That's continuous and proactive, which is a different rhythm from both Chat and Cowork.",
+    preview: 'Microsoft Scout is currently in private preview. Treat it as direction of travel rather than something to plan around today.',
+    stepsTitle: 'What to do meanwhile',
+    steps: [
+      'Take the closest one-off version of this and run it in Cowork.',
+      'Put it on a schedule so it lands before you need it — a morning brief, a Friday digest.',
+      "Note what you'd want watched continuously, and raise it with your programme team.",
+      'Master the reactive habit first — the proactive value depends on the habits that reactive use builds.'
+    ],
+    promptTitle: 'The scheduled-digest shape, ready to copy',
+    prompt: '"Every weekday at 07:00, give me a one-page pulse on [my area]: what changed, new blockers, anything waiting on me, anything that slipped. Under 300 words, only what changed."',
+    example: {
+      title: 'Morning programme pulse — the scheduled Cowork version of what you\u2019re describing',
+      body: '"Every weekday at 07:00, give me a one-page pulse on my truck programme: decisions taken overnight, new blockers, anything waiting on me, and anything that slipped since yesterday. Under 300 words, only what changed."'
+    }
+  }
+};
+
+/* The Chat prompt starter (kept separate so it can be edited in one place). */
+var CHAT_PROMPT = '"Using [this document/thread], [answer this question / tighten this text / explain this section]. Keep it [short / plain-language / for a non-specialist]."';
+
+/* The five-part brief shown on both Cowork results. */
+var FIVE_PART_BRIEF = [
+  ['Outcome',           'one sentence describing what done looks like'],
+  ['Inputs',            'the people, files, sites or time ranges to use'],
+  ['Definition of done','the concrete deliverable (a doc saved, an email drafted)'],
+  ['Constraints',       'what to avoid or honour (one page, the standard template, no external attendees)'],
+  ['Approval scope',    'which actions you want to review, beyond the defaults']
+];
+
+/* Cost tiers. Shown on Cowork results only. */
+var COST_TIERS = {
+  light:  { label: 'Light',  text: '70–200 credits, about $0.70–$2.00' },
+  medium: { label: 'Medium', text: '400–600 credits, about $4–$6', note: 'the daily sweet spot' },
+  heavy:  { label: 'Heavy',  text: '1,500+ credits, $15+',         note: 'worth being deliberate about' }
+};
+var COST_NOTE = 'Type <code>/cost</code> at the end of the task to see what it actually spent.';
+
+/* Cowork examples, chosen by cost tier. */
+var COWORK_EXAMPLES = {
+  medium: {
+    title: 'Supplier performance review pack',
+    body: '"Prepare my quarterly review with this supplier: delivery performance, quality escapes, open claims and price development from our reports, the history of what we agreed last quarter, and the five points I should press on."'
+  },
+  heavy: {
+    title: 'Supply base risk scan',
+    body: '"Scan public sources for financial distress, plant disruption, ownership change or sanctions exposure across the suppliers in the attached list. Rank them by risk, cite what you found, and draft the mitigation questions for the top ten."'
+  }
+};
+
+/* ============================================================================
+   ██  LOGIC  ██  Nothing below needs editing to change the questions.
+   ========================================================================== */
+
+var TIER_ORDER = ['light', 'medium', 'heavy'];
+
+var state = { index: 0, answers: [] };  // answers[i] = option index for QUESTIONS[i]
+
+var el = {
+  intro:      document.getElementById('screen-intro'),
+  quiz:       document.getElementById('screen-quiz'),
+  result:     document.getElementById('screen-result'),
+  dots:       document.getElementById('dots'),
+  pLabel:     document.getElementById('progress-label'),
+  pStep:      document.getElementById('progress-step'),
+  kicker:     document.getElementById('q-kicker'),
+  qTitle:     document.getElementById('q-title'),
+  qHelp:      document.getElementById('q-help'),
+  options:    document.getElementById('options'),
+  qPane:      document.getElementById('q-pane'),
+  back:       document.getElementById('back-btn'),
+  resultBody: document.getElementById('result-body'),
+  live:       document.getElementById('live'),
+  overlay:    document.getElementById('rule-overlay'),
+  toast:      document.getElementById('toast')
+};
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ---- Scoring -------------------------------------------------------------
+   Returns { chat, cowork, tier, flags{} } for a given array of answer indexes. */
+function score(answers){
+  var s = { chat: 0, cowork: 0, tier: null, flags: {} };
+  for (var i = 0; i < QUESTIONS.length; i++){
+    var pick = answers[i];
+    if (pick === undefined || pick === null) continue;
+    var opt = QUESTIONS[i].options[pick];
+    if (!opt) continue;
+    if (opt.chat)   s.chat   += opt.chat;
+    if (opt.cowork) s.cowork += opt.cowork;
+    if (opt.tier && TIER_ORDER.indexOf(opt.tier) > TIER_ORDER.indexOf(s.tier)) s.tier = opt.tier;
+    if (opt.flag)   s.flags[opt.flag] = true;
+  }
+  return s;
+}
+
+/* ---- Resolution ---------------------------------------------------------- */
+function resolve(answers){
+  var s = score(answers);
+  var key;
+  if (s.flags.watch)                                key = 'scout';
+  else if (s.cowork > s.chat && s.flags.recurring)  key = 'scheduled';
+  else if (s.cowork > s.chat)                       key = 'cowork';
+  else                                              key = 'chat';
+  return { key: key, s: s, tie: (!s.flags.watch && s.cowork === s.chat) };
+}
+
+/* On a tie, find the single answer change that would tip it to Cowork,
+   so the user can see exactly where the line is. */
+function tipPoint(answers){
+  for (var i = 0; i < QUESTIONS.length; i++){
+    for (var j = 0; j < QUESTIONS[i].options.length; j++){
+      if (j === answers[i]) continue;
+      var trial = answers.slice();
+      trial[i] = j;
+      var t = score(trial);
+      if (!t.flags.watch && t.cowork > t.chat){
+        return { q: QUESTIONS[i].title, option: QUESTIONS[i].options[j].text };
+      }
+    }
+  }
+  return null;
+}
+
+/* ---- Screens ------------------------------------------------------------- */
+function show(node){
+  [el.intro, el.quiz, el.result].forEach(function(n){ n.classList.remove('is-active'); });
+  node.classList.add('is-active');
+  window.scrollTo(0, 0);
+}
+
+function reflow(node){
+  node.classList.remove('anim-in');
+  void node.offsetWidth;          /* restart the transition */
+  node.classList.add('anim-in');
+}
+
+function renderProgress(){
+  var n = QUESTIONS.length;
+  var html = '';
+  for (var i = 0; i < n; i++){
+    var cls = i < state.index ? 'dot done' : (i === state.index ? 'dot current' : 'dot');
+    html += '<span class="' + cls + '"></span>';
+  }
+  el.dots.innerHTML = html;
+  el.dots.setAttribute('aria-valuenow', String(state.index + 1));
+  el.dots.setAttribute('aria-valuetext', 'Question ' + (state.index + 1) + ' of ' + n);
+  el.pLabel.textContent = PROGRESS_LABELS[state.index] || '';
+  el.pStep.textContent = (state.index + 1) + ' / ' + n;
+}
+
+function renderQuestion(){
+  var q = QUESTIONS[state.index];
+  el.kicker.textContent = 'Question ' + (state.index + 1);
+  el.qTitle.textContent = q.title;
+  el.qHelp.textContent = q.help || '';
+  el.qHelp.style.display = q.help ? '' : 'none';
+
+  var html = '';
+  for (var i = 0; i < q.options.length; i++){
+    var chosen = state.answers[state.index] === i;
+    html += '<button type="button" class="opt" data-choice="' + i + '" aria-pressed="' + (chosen ? 'true' : 'false') + '">' +
+              '<span class="key" aria-hidden="true">' + String.fromCharCode(65 + i) + '</span>' +
+              '<span class="label">' + esc(q.options[i].text) + '</span>' +
+            '</button>';
+  }
+  el.options.innerHTML = html;
+
+  el.back.textContent = state.index === 0 ? '\u2190 Back to start' : '\u2190 Back';
+  renderProgress();
+  reflow(el.qPane);
+  el.live.textContent = 'Question ' + (state.index + 1) + ' of ' + QUESTIONS.length + '. ' + q.title;
+}
+
+function goToQuestion(i){
+  state.index = i;
+  show(el.quiz);
+  renderQuestion();
+  var first = el.options.querySelector('.opt');
+  if (first) first.focus();
+}
+
+function choose(optionIndex){
+  state.answers[state.index] = optionIndex;
+  if (state.index < QUESTIONS.length - 1){
+    goToQuestion(state.index + 1);
+  } else {
+    renderResult();
+  }
+}
+
+function goBack(){
+  if (state.index === 0){
+    show(el.intro);
+    document.getElementById('start-btn').focus();
+  } else {
+    goToQuestion(state.index - 1);
+  }
+}
+
+function restart(){
+  state = { index: 0, answers: [] };
+  show(el.intro);
+  document.getElementById('start-btn').focus();
+  el.live.textContent = 'Reset. Six questions again.';
+}
+
+/* ---- Prompt assembly ----------------------------------------------------- */
+function coworkPrompt(flags){
+  var t = '"[Outcome in one sentence]. Use [inputs: files, mail, meetings, time range]. ' +
+          'Produce [the deliverable] and save it to [where]. Keep it [constraints].';
+  if (flags.actions) t += ' Draft it and let me review before anything is sent.';
+  return t + '"';
+}
+
+var SCHEDULE_PROMPT = '"Turn what we just did into a reusable skill, then run it [every Monday at 08:00 / on the first working day of each month]."';
+
+/* Plain-text version of the result, for the "Copy my result" button. */
+function resultAsText(r){
+  var R = RESULTS[r.key];
+  var lines = [];
+  lines.push(R.badge.toUpperCase());
+  lines.push('');
+  lines.push(R.why);
+  if (r.key === 'scout'){ lines.push(''); lines.push('NOTE: ' + R.preview); }
+  lines.push('');
+  lines.push((R.stepsTitle || "Here's how to run it") + ':');
+  R.steps.forEach(function(s, i){ lines.push((i + 1) + '. ' + s.replace(/<[^>]+>/g, '')); });
+  lines.push('');
+  lines.push('Prompt:');
+  promptsFor(r).forEach(function(p){ lines.push(p); });
+  if (r.key === 'cowork' || r.key === 'scheduled'){
+    if (r.s.flags.connector){
+      lines.push('');
+      lines.push('Note: This one reaches outside Microsoft 365 — check with your IT team that the right plugin or connector is approved and that you\u2019ve completed its one-time sign-in.');
+    }
+    var tier = COST_TIERS[r.s.tier];
+    if (tier){
+      lines.push('');
+      lines.push('Expected cost — ' + tier.label + ': ' + tier.text + (tier.note ? ' (' + tier.note + ')' : ''));
+      lines.push('Type /cost at the end of the task to see what it actually spent.');
+    }
+  }
+  if (RESULTS[r.key].worthKnowing){ lines.push(''); lines.push('Worth knowing: ' + RESULTS[r.key].worthKnowing); }
+  if (RESULTS[r.key].caveat){ lines.push(''); lines.push('Watch-out: ' + RESULTS[r.key].caveat); }
+  lines.push('');
+  lines.push('— Which Copilot should I use? · Independent educational tool; not a Microsoft product or official recommendation.');
+  return lines.join('\n');
+}
+
+function promptsFor(r){
+  if (r.key === 'chat')      return [CHAT_PROMPT];
+  if (r.key === 'scout')     return [RESULTS.scout.prompt];
+  if (r.key === 'scheduled') return [coworkPrompt(r.s.flags), SCHEDULE_PROMPT];
+  return [coworkPrompt(r.s.flags)];
+}
+
+/* ---- Result rendering ---------------------------------------------------- */
+function renderResult(){
+  var r = resolve(state.answers);
+  var R = RESULTS[r.key];
+  var h = [];
+
+  h.push('<div class="' + R.accent + '" id="result-card">');
+
+  /* Badge + why */
+  h.push('<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>' +
+         '<span id="result-badge-text">' + esc(R.badge) + '</span></span>');
+  h.push('<p class="why">' + esc(R.why) + '</p>');
+
+  /* Scout: the private-preview caveat, prominently and first. */
+  if (r.key === 'scout'){
+    h.push('<div class="card alert"><h3>Before you go further</h3><p>' + esc(R.preview) + '</p></div>');
+  }
+
+  /* Tie note — where the line is. */
+  if (r.tie){
+    var tip = tipPoint(state.answers);
+    h.push('<div class="card alert"><h3>You\u2019re close to the line</h3><p>Your answers came out evenly balanced, so this stays a Chat task. ' +
+      (tip
+        ? 'The one answer that would move it to Cowork: on <strong>&ldquo;' + esc(tip.q) + '&rdquo;</strong>, answering <strong>&ldquo;' + esc(tip.option) + '&rdquo;</strong>.'
+        : 'If the scope grows — more sources, or a deliverable to hand over — move it to Cowork.') +
+      '</p></div>');
+  }
+
+  /* Steps */
+  h.push('<div class="card"><h3>' + esc(R.stepsTitle || "Here's how to run it") + '</h3><ol class="steps">');
+  R.steps.forEach(function(s){ h.push('<li>' + s + '</li>'); });   /* step copy may carry <strong> */
+  h.push('</ol></div>');
+
+  /* The five-part brief, on both Cowork results. */
+  if (r.key === 'cowork' || r.key === 'scheduled'){
+    h.push('<div class="card"><h3>The five-part brief</h3><div class="brief">');
+    FIVE_PART_BRIEF.forEach(function(row){
+      h.push('<div><b>' + esc(row[0]) + '</b> — ' + esc(row[1]) + '</div>');
+    });
+    h.push('</div></div>');
+  }
+
+  /* Prompt hero */
+  var prompts = promptsFor(r);
+  h.push('<div class="prompt-block"><div class="prompt-head"><h3>' + esc(R.promptTitle) + '</h3>' +
+         '<button type="button" class="copy-btn" id="copy-prompt-btn">Copy</button></div><div class="prompt-body">');
+  if (r.key === 'scheduled'){
+    h.push('<p class="prompt-note" style="margin-block-start:0;margin-block-end:10px;">First run — the five-part brief:</p>');
+    h.push('<p class="prompt-text">' + esc(prompts[0]) + '</p>');
+    h.push('<p class="prompt-note" style="margin-block-end:10px;">Then, once it\u2019s right — the scheduling turn:</p>');
+    h.push('<p class="prompt-text" style="margin-block-start:0;padding-block-start:0;border:0;">' + esc(prompts[1]) + '</p>');
+  } else {
+    prompts.forEach(function(p){ h.push('<p class="prompt-text">' + esc(p) + '</p>'); });
+  }
+  if ((r.key === 'cowork' || r.key === 'scheduled') && r.s.flags.connector){
+    h.push('<p class="prompt-note">This one reaches outside Microsoft 365 — check with your IT team that the right plugin or connector is approved and that you\u2019ve completed its one-time sign-in.</p>');
+  }
+  h.push('</div></div>');
+
+  /* Expected cost — Cowork results only, matching tier only. */
+  if ((r.key === 'cowork' || r.key === 'scheduled') && COST_TIERS[r.s.tier]){
+    var t = COST_TIERS[r.s.tier];
+    h.push('<div class="card"><h3>Expected cost</h3><p class="cost"><span class="tier">' + esc(t.label) + '</span> ' +
+           '<span>' + esc(t.text) + (t.note ? ' &middot; <em>' + esc(t.note) + '</em>' : '') + '</span></p>' +
+           '<p class="prompt-note" style="margin-block-start:10px;">' + COST_NOTE + '</p></div>');
+  }
+
+  /* Worth knowing — scheduled result. */
+  if (R.worthKnowing){
+    h.push('<div class="card"><h3>Worth knowing</h3><p>' + esc(R.worthKnowing) + '</p></div>');
+  }
+
+  /* One honest caveat. */
+  if (R.caveat){
+    h.push('<div class="card alert"><h3>Watch-out</h3><p>' + esc(R.caveat) + '</p></div>');
+  }
+
+  /* See a real example */
+  var ex = R.example || COWORK_EXAMPLES[r.s.tier === 'heavy' ? 'heavy' : 'medium'];
+  h.push('<details><summary>See a real example</summary><div class="details-body">' +
+         '<p><strong>' + esc(ex.title) + '</strong></p><p>' + esc(ex.body) + '</p></div></details>');
+
+  /* How I got here */
+  h.push('<details><summary>How I got here</summary><div class="details-body"><ul class="answer-list">');
+  QUESTIONS.forEach(function(q, i){
+    var pick = q.options[state.answers[i]];
+    h.push('<li><span class="qq">' + esc(q.title) + '</span>' + esc(pick ? pick.text : '—') + '</li>');
+  });
+  h.push('</ul><p class="prompt-note">Change any of these by starting over — the recommendation follows your answers, nothing else.</p></div></details>');
+
+  h.push('</div>');
+
+  el.resultBody.innerHTML = h.join('');
+  show(el.result);
+  reflow(el.resultBody);
+
+  /* Wire the prompt copy button for this freshly rendered result. */
+  var pb = document.getElementById('copy-prompt-btn');
+  pb.addEventListener('click', function(){
+    copyText(prompts.join('\n\n'), pb, 'Copied \u2713');
+  });
+
+  /* Keep the plain-text result around for "Copy my result". */
+  el.result.dataset.plain = resultAsText(r);
+
+  el.live.textContent = 'Result: ' + R.badge + '. ' + R.why;
+}
+
+/* ---- Clipboard (works offline; falls back where the async API is blocked) -- */
+function copyText(text, btn, doneLabel){
+  function ok(){
+    if (btn){
+      var old = btn.textContent;
+      btn.textContent = doneLabel || 'Copied \u2713';
+      btn.classList.add('done');
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 2000);
+    }
+    toast('Copied \u2713');
+  }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.insetBlockStart = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var done = false;
+    try { done = document.execCommand('copy'); } catch (e) { done = false; }
+    document.body.removeChild(ta);
+    if (done) ok(); else toast('Press Ctrl/Cmd+C to copy');
+  }
+  if (navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  } else {
+    fallback();
+  }
+}
+
+var toastTimer = null;
+function toast(msg){
+  el.toast.textContent = msg;
+  el.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.toast.classList.remove('show'); }, 2000);
+}
+
+/* ---- Shortcut panel ------------------------------------------------------ */
+var lastFocus = null;
+function openRule(trigger){
+  lastFocus = trigger || document.activeElement;
+  el.overlay.classList.add('is-open');
+  document.getElementById('rule-close').focus();
+}
+function closeRule(){
+  el.overlay.classList.remove('is-open');
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+
+/* ---- Wiring -------------------------------------------------------------- */
+document.getElementById('start-btn').addEventListener('click', function(){ goToQuestion(0); });
+el.back.addEventListener('click', goBack);
+document.getElementById('restart-btn').addEventListener('click', restart);
+document.getElementById('print-btn').addEventListener('click', function(){ window.print(); });
+var themeToggle = document.getElementById('theme-toggle');
+var initialTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+themeToggle.textContent = initialTheme === 'dark' ? '☀️' : '🌙';
+themeToggle.setAttribute('aria-label', initialTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+themeToggle.addEventListener('click', function(){
+  var current = document.documentElement.getAttribute('data-theme') || 'dark';
+  var next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('toolmatch-theme', next);
+  this.textContent = next === 'dark' ? '☀️' : '🌙';
+  this.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+});
+document.getElementById('copy-result-btn').addEventListener('click', function(){
+  copyText(el.result.dataset.plain || '', this, 'Copied \u2713');
+});
+
+el.options.addEventListener('click', function(ev){
+  var btn = ev.target.closest('.opt');
+  if (!btn) return;
+  btn.setAttribute('aria-pressed', 'true');
+  choose(parseInt(btn.getAttribute('data-choice'), 10));
+});
+
+Array.prototype.forEach.call(document.querySelectorAll('[data-open-rule]'), function(b){
+  b.addEventListener('click', function(){ openRule(b); });
+});
+document.getElementById('rule-close').addEventListener('click', closeRule);
+el.overlay.addEventListener('click', function(ev){ if (ev.target === el.overlay) closeRule(); });
+
+document.addEventListener('keydown', function(ev){
+  if (ev.key === 'Escape' && el.overlay.classList.contains('is-open')){ closeRule(); return; }
+  /* Backspace goes back a question, unless the user is typing in a field. */
+  if (ev.key === 'Backspace' && el.quiz.classList.contains('is-active')){
+    var t = ev.target;
+    var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    if (!typing){ ev.preventDefault(); goBack(); }
+  }
+});
+
+/* Expose the model for console-level checking by the programme team. */
+window.CopilotRouter = { QUESTIONS: QUESTIONS, RESULTS: RESULTS, score: score, resolve: resolve };
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "scenarios": [
+    {
+      "id": "chat-vs-cowork",
+      "title": "Chat vs Cowork",
+      "subtitle": "Copilot essentials",
+      "icon": "💬",
+      "accent": "res-chat",
+      "description": "When should you use Chat for quick answers versus Cowork for complex deliverables? Learn the verb test.",
+      "status": "live",
+      "link": "#/scenarios/chat-vs-cowork"
+    },
+    {
+      "id": "file-storage",
+      "title": "Where to Store Files",
+      "subtitle": "Local, OneDrive, SharePoint",
+      "icon": "📁",
+      "accent": "res-storage",
+      "description": "Navigate the confusion around file storage options. Learn the pros, cons, and best practices for each.",
+      "status": "cooking",
+      "link": "#/scenarios/file-storage"
+    },
+    {
+      "id": "scout",
+      "title": "Microsoft Scout",
+      "subtitle": "Proactive automation",
+      "icon": "🔍",
+      "accent": "res-scout",
+      "description": "What is Scout? How does it differ from Chat and Cowork? When should you use it?",
+      "status": "cooking",
+      "link": "#/scenarios/scout"
+    },
+    {
+      "id": "forms-surveys",
+      "title": "Forms & Surveys",
+      "subtitle": "Data collection",
+      "icon": "📝",
+      "accent": "res-cowork",
+      "description": "Choose between Microsoft Forms, Copilot forms, and third-party alternatives for your data collection needs.",
+      "status": "cooking",
+      "link": "#/scenarios/forms-surveys"
+    },
+    {
+      "id": "email-mastery",
+      "title": "Email Mastery",
+      "subtitle": "Outlook workflows",
+      "icon": "✉️",
+      "accent": "res-chat",
+      "description": "Master Outlook workflows, integration patterns, and best practices to stay productive.",
+      "status": "cooking",
+      "link": "#/scenarios/email-mastery"
+    },
+    {
+      "id": "teams-vs-stream",
+      "title": "Teams vs Stream",
+      "subtitle": "Video management",
+      "icon": "🎥",
+      "accent": "res-scout",
+      "description": "Best practices for choosing between Teams and Stream for different video and meeting scenarios.",
+      "status": "cooking",
+      "link": "#/scenarios/teams-vs-stream"
+    },
+    {
+      "id": "permissions-security",
+      "title": "Permissions & Security",
+      "subtitle": "Access control",
+      "icon": "🔐",
+      "accent": "res-storage",
+      "description": "Understanding roles, permissions, and security across OneDrive, Teams, and SharePoint.",
+      "status": "cooking",
+      "link": "#/scenarios/permissions-security"
+    },
+    {
+      "id": "calendar-mastery",
+      "title": "Calendar Mastery",
+      "subtitle": "Advanced scheduling",
+      "icon": "📅",
+      "accent": "res-cowork",
+      "description": "Master Outlook calendar features and advanced scheduling techniques for complex organizational needs.",
+      "status": "cooking",
+      "link": "#/scenarios/calendar-mastery"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>ToolMatch - Find Your Perfect Microsoft Tool</title>
+    <link rel="stylesheet" href="./css/main.css?v=3">
+    <script>
+      (() => {
+        const param = new URLSearchParams(window.location.search).get("scoutTheme");
+        const theme =
+          param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+    <script>
+        const savedTheme = localStorage.getItem('toolmatch-theme');
+        document.documentElement.setAttribute('data-theme', savedTheme || 'dark');
+    </script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-brand">ToolMatch</div>
+        <div class="nav-right">
+            <ul class="nav-links">
+                <li><a href="#scenarios">Explore</a></li>
+                <li><a href="#guide">Guide</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">🌙</button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero">
+        <div class="tagline">✨ Master Your Tools</div>
+        <h1>Find the Right Tool for Every Task</h1>
+        <p>Cut through the confusion. Make confident decisions about which Microsoft tool to use. Navigate Chat, Cowork, Scout, and more with clarity.</p>
+
+        <div class="status-pills">
+            <!-- Populated by app.js from JSON data -->
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Live Section -->
+        <div class="section-header">
+            <h2 id="scenarios">Popular Scenarios</h2>
+            <p>Start with these frequently asked questions</p>
+        </div>
+
+        <div class="tiles-grid" data-section="live">
+            <!-- Populated by app.js from JSON data -->
+        </div>
+
+        <!-- Coming Soon Section -->
+        <div class="section-header" style="margin-top: 4rem;">
+            <h2>Coming Soon</h2>
+            <p>Exciting scenarios in development</p>
+        </div>
+
+        <div class="tiles-grid coming-soon" data-section="cooking">
+            <!-- Populated by app.js from JSON data -->
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p><strong>Independent educational disclaimer</strong></p>
+            <p>ToolMatch presents neutral, general information to help individuals learn which tools may suit different tasks and how to use them effectively. It is an independent learning aid, not a Microsoft product, service, or official recommendation, and it is not affiliated with, endorsed by, or sponsored by Microsoft.</p>
+            <p>Product names and trademarks belong to their respective owners. Features, availability, licensing, pricing, security, and organizational policies may change or differ by account and region. Always confirm important decisions with current official documentation and your organization’s administrators. Use of this tool and any resulting decisions remain your responsibility.</p>
+            <p>&copy; 2026 ToolMatch.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="./js/theme.js"></script>
+    <script src="./js/app.js?v=4"></script>
+</body>
+</html>
