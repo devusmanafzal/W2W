@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Copilot Cowork — Learn &amp; Try · AB Volvo pilot</title>
+<style>
+/* ============================================================
+   DESIGN TOKENS — sibling of "Which Copilot should I use?"
+   Light by default, dark via prefers-color-scheme.
+   ============================================================ */
+:root{
+  --bg:#F7F9FC;
+  --bg-tint:#EDF2FA;
+  --surface:#FFFFFF;
+  --surface-2:#F2F6FC;
+  --text:#18212F;
+  --muted:#535F78;
+  --border:#DDE5F0;
+  --border-strong:#C3CFE2;
+  --shadow:0 1px 2px rgba(20,32,54,.06), 0 8px 24px rgba(20,32,54,.07);
+  --shadow-lift:0 2px 6px rgba(20,32,54,.09), 0 14px 38px rgba(20,32,54,.12);
+  --accent:#2159C9;
+  --accent-2:#0E8F86;
+  --accent-2-deep:#0B726B;
+  --accent-soft:#E7EFFD;
+  --accent-ink:#17408F;
+  --on-accent:#FFFFFF;
+  --focus:#1668D8;
+  --ok:#0F6B47;
+  --ok-soft:#E3F4EC;
+  --warn:#9A3412;
+  --warn-soft:#FDEEE6;
+  /* Chat = calm blue, Cowork = deeper indigo. Used everywhere. */
+  --chat:#2563EB;   --chat-ink:#174EA6;   --chat-soft:#E6F0FE;
+  --cowork:#4338CA; --cowork-ink:#312BA0; --cowork-soft:#EAE9FC;
+  --radius:16px;
+  --radius-sm:11px;
+  --measure:720px;
+  --dur:250ms;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1420;
+    --bg-tint:#131C2B;
+    --surface:#18212F;
+    --surface-2:#1F2A3B;
+    --text:#E9EEF7;
+    --muted:#A9B5C9;
+    --border:#2B3749;
+    --border-strong:#3C4B62;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.34);
+    --shadow-lift:0 2px 6px rgba(0,0,0,.45), 0 14px 38px rgba(0,0,0,.45);
+    --accent:#7FB0FF;
+    --accent-2:#5FD6C6;
+    --accent-2-deep:#5FD6C6;
+    --accent-soft:#1D2B45;
+    --accent-ink:#BBD4FF;
+    --on-accent:#0B1220;
+    --focus:#8FBCFF;
+    --ok:#7EE0B0;
+    --ok-soft:#123326;
+    --warn:#F7B58A;
+    --warn-soft:#3A2214;
+    --chat:#7FB0FF;   --chat-ink:#A9CBFF;   --chat-soft:#182A46;
+    --cowork:#A39DFF; --cowork-ink:#C9C4FF; --cowork-soft:#221F46;
+  }
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+html,body{ margin:0; padding:0; }
+body{
+  background:
+    radial-gradient(1100px 520px at 50% -240px, var(--bg-tint), transparent 70%),
+    var(--bg);
+  color:var(--text);
+  font-family:-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size:17px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow-wrap:break-word;
+}
+h1,h2,h3,h4{ line-height:1.25; margin:0; font-weight:640; letter-spacing:-.011em; }
+p{ margin:0 0 .9em; }
+p:last-child{ margin-block-end:0; }
+ul,ol{ margin:0 0 1em; padding-inline-start:1.35em; }
+li{ margin-block-end:.45em; }
+strong{ font-weight:650; }
+em{ color:var(--muted); }
+a{ color:var(--accent-ink); text-underline-offset:3px; }
+a:hover{ color:var(--accent); }
+:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; border-radius:6px; }
+[hidden]{ display:none !important; }
+svg.i{ inline-size:1.15em; block-size:1.15em; flex:0 0 auto; vertical-align:-.2em; }
+
+.skip{
+  position:absolute; inset-inline-start:12px; inset-block-start:-60px; z-index:100;
+  background:var(--surface); color:var(--text); border:2px solid var(--focus);
+  border-radius:10px; padding-block:8px; padding-inline:14px; font-weight:600;
+}
+.skip:focus{ inset-block-start:12px; }
+.sr-only{
+  position:absolute; inline-size:1px; block-size:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position:sticky; inset-block-start:0; z-index:30;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding-block:10px; padding-inline:20px;
+  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:saturate(1.2) blur(8px);
+  border-block-end:1px solid var(--border);
+}
+.brand{ display:inline-flex; align-items:center; gap:10px; text-decoration:none; color:var(--text); font-weight:650; min-inline-size:0; }
+.brand:hover{ color:var(--text); }
+.brand .mk{
+  inline-size:32px; block-size:32px; border-radius:10px; flex:0 0 auto;
+  background-image:linear-gradient(135deg, var(--accent), var(--accent-2));
+  display:flex; align-items:center; justify-content:center; color:#fff;
+}
+@media (prefers-color-scheme: dark){ .brand .mk{ color:#0B1220; } }
+.brand .mk svg{ inline-size:18px; block-size:18px; }
+.brand .bt{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.brand .bt small{ color:var(--muted); font-weight:500; }
+.top-meta{ display:flex; align-items:center; gap:10px; color:var(--muted); font-size:.88rem; }
+.topbar .menu-btn{ display:none; white-space:nowrap; }
+
+/* ---------- Buttons ---------- */
+.btn{
+  font:inherit; font-weight:600; cursor:pointer;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  border:1px solid transparent; border-radius:999px;
+  padding-block:11px; padding-inline:22px; min-block-size:44px;
+  background:var(--surface); color:var(--text); text-decoration:none;
+  transition:transform var(--dur) ease, box-shadow var(--dur) ease, background-color var(--dur) ease, border-color var(--dur) ease;
+}
+.btn:hover{ color:inherit; }
+.btn-primary{
+  background-image:linear-gradient(105deg, var(--accent), var(--accent-2-deep));
+  color:var(--on-accent); box-shadow:var(--shadow);
+  padding-inline:28px;
+}
+.btn-primary:hover{ color:var(--on-accent); transform:translateY(-1px); box-shadow:var(--shadow-lift); }
+.btn-big{ font-size:1.06rem; padding-block:14px; padding-inline:34px; }
+.btn-ghost{ background:transparent; border-color:var(--border-strong); color:var(--text); }
+.btn-ghost:hover{ border-color:var(--accent); background:var(--surface); color:var(--text); }
+.btn-sm{ font-size:.9rem; padding-block:7px; padding-inline:15px; min-block-size:40px; }
+.btn-chat{ background:var(--chat); color:var(--on-accent); }
+.btn-chat:hover{ color:var(--on-accent); transform:translateY(-1px); box-shadow:var(--shadow); }
+.btn-cowork{ background:var(--cowork); color:var(--on-accent); }
+.btn-cowork:hover{ color:var(--on-accent); transform:translateY(-1px); box-shadow:var(--shadow); }
+.btn[disabled]{ opacity:.45; cursor:not-allowed; transform:none !important; box-shadow:none; }
+.btn-link{
+  background:none; border:none; font:inherit; color:var(--accent-ink); cursor:pointer;
+  text-decoration:underline; text-underline-offset:3px; padding-block:6px; padding-inline:2px;
+}
+.btn-link:hover{ color:var(--accent); }
+
+/* ---------- Chips ---------- */
+.chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{
+  font:inherit; font-size:.92rem; font-weight:560; cursor:pointer;
+  border:1.5px solid var(--border-strong); background:var(--surface); color:var(--text);
+  border-radius:999px; padding-block:7px; padding-inline:15px; min-block-size:40px;
+  transition:border-color var(--dur) ease, background-color var(--dur) ease;
+}
+.chip:hover{ border-color:var(--accent); }
+.chip[aria-pressed="true"]{
+  background:var(--accent-soft); border-color:var(--accent); color:var(--accent-ink); font-weight:650;
+}
+.chip[aria-pressed="true"]::before{ content:"✓ "; }
+.tag{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:.74rem; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
+  border-radius:999px; padding-block:3px; padding-inline:10px;
+  background:var(--surface-2); color:var(--muted); border:1px solid var(--border);
+}
+.tag-chat{ background:var(--chat-soft); color:var(--chat-ink); border-color:transparent; }
+.tag-cowork{ background:var(--cowork-soft); color:var(--cowork-ink); border-color:transparent; }
+.tag-ok{ background:var(--ok-soft); color:var(--ok); border-color:transparent; }
+.tag-prog{ background:var(--accent-soft); color:var(--accent-ink); border-color:transparent; }
+
+/* ---------- Layout ---------- */
+.page{ flex:1 0 auto; inline-size:100%; }
+.home{ max-inline-size:1000px; margin-inline:auto; padding-inline:20px; padding-block:30px 20px; }
+.shell{
+  display:grid; grid-template-columns:250px minmax(0,1fr); gap:40px;
+  max-inline-size:1100px; margin-inline:auto; padding-inline:20px; padding-block:26px 20px;
+  align-items:start;
+}
+.content{ min-inline-size:0; max-inline-size:var(--measure); inline-size:100%; }
+.view.anim-in{ animation:slidein 300ms ease both; }
+@keyframes slidein{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+@keyframes popin{ from{ opacity:0; transform:scale(.94); } to{ opacity:1; transform:none; } }
+
+/* ---------- Rail ---------- */
+.rail{
+  position:sticky; inset-block-start:76px;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding-block:16px; padding-inline:14px;
+  font-size:.93rem;
+}
+.rail-home{ display:inline-flex; align-items:center; gap:6px; text-decoration:none; font-weight:600; font-size:.9rem; }
+.rail-prog{ margin-block:14px 12px; }
+.bar{ block-size:7px; border-radius:999px; background:var(--border); overflow:hidden; }
+.bar > span{ display:block; block-size:100%; inline-size:0; border-radius:999px;
+  background-image:linear-gradient(90deg, var(--accent), var(--accent-2)); transition:inline-size 400ms ease; }
+.rail-prog .lbl{ color:var(--muted); font-size:.84rem; margin-block-start:6px; }
+.rail ol{ list-style:none; padding:0; margin:0; }
+.rail li{ margin:0; }
+.rail-link{
+  display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--text);
+  border-radius:10px; padding-block:8px; padding-inline:8px; line-height:1.35;
+}
+.rail-link:hover{ background:var(--surface-2); color:var(--text); }
+.rail-link[aria-current="page"]{ background:var(--accent-soft); color:var(--accent-ink); font-weight:650; }
+.num{
+  inline-size:26px; block-size:26px; border-radius:50%; flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+  font-size:.8rem; font-weight:700; border:1.5px solid var(--border-strong); color:var(--muted);
+  background:var(--surface);
+}
+.num.done{ background-image:linear-gradient(135deg, var(--accent), var(--accent-2-deep)); color:var(--on-accent); border-color:transparent; }
+.num.prog{ border-color:var(--accent); color:var(--accent-ink); }
+.rail-role{ margin-block-start:14px; padding-block-start:12px; border-block-start:1px solid var(--border); }
+.rail-role label{ display:block; font-size:.8rem; color:var(--muted); font-weight:600; margin-block-end:4px; }
+select{
+  font:inherit; font-size:.92rem; color:var(--text); background:var(--surface-2);
+  border:1px solid var(--border-strong); border-radius:10px; padding-block:7px; padding-inline:10px;
+  inline-size:100%; min-block-size:40px;
+}
+
+/* ---------- Home ---------- */
+.hero{ text-align:center; padding-block:16px 6px; }
+.mark{
+  inline-size:56px; block-size:56px; margin-inline:auto; margin-block-end:18px; border-radius:18px;
+  background-image:linear-gradient(135deg, var(--accent), var(--accent-2));
+  display:flex; align-items:center; justify-content:center; box-shadow:var(--shadow); color:#fff;
+}
+@media (prefers-color-scheme: dark){ .mark{ color:#0B1220; } }
+.mark svg{ inline-size:30px; block-size:30px; }
+.hero h1{
+  font-size:clamp(1.8rem, 6vw, 2.75rem);
+  background-image:linear-gradient(100deg, var(--accent), var(--accent-2-deep));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  padding-block-end:.08em;
+}
+.hero .sub{ color:var(--muted); font-size:clamp(1.02rem,3.2vw,1.18rem); margin-block:12px 0; margin-inline:auto; max-inline-size:46ch; }
+.progress-card{
+  display:flex; align-items:center; gap:26px; flex-wrap:wrap; justify-content:center;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding-block:22px; padding-inline:24px; margin-block:28px 30px;
+}
+.ring{ position:relative; inline-size:112px; block-size:112px; flex:0 0 auto; }
+.ring svg{ inline-size:100%; block-size:100%; transform:rotate(-90deg); }
+.ring .track{ stroke:var(--border); }
+.ring .val{ transition:stroke-dashoffset 600ms ease; }
+.ring .stop-a{ stop-color:var(--accent); } .ring .stop-b{ stop-color:var(--accent-2); }
+.ring .center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; }
+.ring .center b{ font-size:1.6rem; font-weight:700; }
+.ring .center span{ font-size:.78rem; color:var(--muted); }
+.progress-text{ flex:1 1 260px; min-inline-size:0; }
+.progress-text .big{ font-size:1.15rem; font-weight:650; margin-block-end:4px; }
+.progress-text .small{ color:var(--muted); font-size:.95rem; margin-block-end:14px; }
+.section-h{ font-size:.82rem; letter-spacing:.09em; text-transform:uppercase; color:var(--accent-ink); font-weight:700; margin-block-end:10px; }
+.role-box{ margin-block-end:30px; }
+.role-box h2{ font-size:1.25rem; margin-block-end:4px; }
+.role-box p{ color:var(--muted); font-size:.95rem; margin-block-end:12px; }
+.role-note{ font-size:.9rem; color:var(--muted); margin-block-start:10px; min-block-size:1.4em; }
+.lesson-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:14px; list-style:none; padding:0; margin:0; }
+.lesson-grid li{ margin:0; }
+.lcard{
+  display:flex; flex-direction:column; gap:10px; block-size:100%;
+  text-decoration:none; color:var(--text);
+  background:var(--surface); border:1.5px solid var(--border); border-radius:var(--radius);
+  padding-block:18px; padding-inline:18px; box-shadow:var(--shadow);
+  transition:border-color var(--dur) ease, transform var(--dur) ease, box-shadow var(--dur) ease;
+}
+.lcard:hover{ border-color:var(--accent); transform:translateY(-2px); box-shadow:var(--shadow-lift); color:var(--text); }
+.lcard .row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.lcard h3{ font-size:1.08rem; }
+.lcard .mins{ color:var(--muted); font-size:.86rem; display:inline-flex; align-items:center; gap:5px; }
+.lcard .foot-row{ margin-block-start:auto; }
+.ready-banner{
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  background:var(--ok-soft); border:1px solid var(--border); border-radius:var(--radius);
+  padding-block:14px; padding-inline:18px; margin-block-start:22px;
+}
+.ready-banner p{ margin:0; flex:1 1 220px; font-weight:600; }
+
+/* ---------- Lesson ---------- */
+.lesson-head{ margin-block-end:26px; }
+.kicker{ font-size:.82rem; letter-spacing:.09em; text-transform:uppercase; color:var(--accent-ink); font-weight:700; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.lesson-head h1{ font-size:clamp(1.65rem,5vw,2.3rem); margin-block-start:8px; }
+/* Headings get programmatic focus on route change (for screen readers) — no visible ring for that case */
+h1[tabindex="-1"]:focus, h1[tabindex="-1"]:focus-visible{ outline:none; }
+.blk{ margin-block-end:36px; }
+.blk > h2{ font-size:1.32rem; margin-block-end:12px; }
+.blk > .lead{ color:var(--muted); margin-block-end:14px; }
+.card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  padding-block:20px; padding-inline:20px; box-shadow:var(--shadow);
+}
+.card + .card{ margin-block-start:12px; }
+.compare > .card, .verbs > .card{ margin-block-start:0; }
+.kick{ font-size:1.08rem; font-weight:600; margin-block-start:14px; color:var(--text); }
+.kick em{ color:var(--text); }
+.callout{
+  background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding-block:14px; padding-inline:16px; font-size:.97rem;
+}
+.callout.tip{ border-inline-start:4px solid var(--accent-2); }
+
+.compare{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.mode-card{ border-block-start:5px solid var(--m); }
+.mode-card h3{ font-size:1.06rem; margin-block:10px 8px; color:var(--m-ink); }
+.m-chat{ --m:var(--chat); --m-ink:var(--chat-ink); --m-soft:var(--chat-soft); }
+.m-cowork{ --m:var(--cowork); --m-ink:var(--cowork-ink); --m-soft:var(--cowork-soft); }
+
+.steps{ counter-reset:s; list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+.steps li{
+  counter-increment:s; position:relative; margin:0;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding-block:14px; padding-inline:58px 16px; box-shadow:var(--shadow);
+}
+.steps li::before{
+  content:counter(s); position:absolute; inset-inline-start:16px; inset-block-start:14px;
+  inline-size:28px; block-size:28px; border-radius:50%;
+  background-image:linear-gradient(135deg, var(--accent), var(--accent-2-deep));
+  color:var(--on-accent); font-size:.85rem; font-weight:700;
+  display:flex; align-items:center; justify-content:center;
+}
+
+.points{ display:grid; gap:12px; }
+.point{ display:flex; gap:14px; align-items:flex-start; }
+.ico{
+  inline-size:42px; block-size:42px; border-radius:12px; flex:0 0 auto;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--accent-soft); color:var(--accent-ink);
+}
+.ico svg{ inline-size:22px; block-size:22px; }
+.point h3{ font-size:1.04rem; margin-block-end:4px; }
+.point p{ color:var(--text); font-size:.98rem; }
+
+.tiles{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+.tile{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding-block:16px; padding-inline:16px; box-shadow:var(--shadow); }
+.tile .ico{ inline-size:36px; block-size:36px; border-radius:10px; margin-block-end:10px; background:var(--ok-soft); color:var(--ok); }
+.tile .ico svg{ inline-size:19px; block-size:19px; }
+.tile h3{ font-size:1rem; margin-block-end:4px; }
+.tile p{ font-size:.94rem; color:var(--muted); }
+
+/* Flip cards */
+.flips{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; }
+.flip{
+  display:grid; inline-size:100%; padding:0; margin:0; border:0; background:none; color:inherit;
+  font:inherit; text-align:start; cursor:pointer; perspective:1100px; border-radius:var(--radius);
+}
+.flip-inner{ display:grid; transition:transform 520ms cubic-bezier(.3,.7,.3,1); transform-style:preserve-3d; }
+.flip-face{
+  grid-area:1 / 1; display:flex; flex-direction:column; gap:8px;
+  min-block-size:150px; border-radius:var(--radius); padding-block:18px; padding-inline:18px;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border:1.5px solid var(--border); box-shadow:var(--shadow);
+}
+.flip-front{ background:var(--surface); }
+.flip-back{ background:var(--ok-soft); border-color:transparent; transform:rotateY(180deg); }
+.flip[aria-pressed="true"] .flip-inner{ transform:rotateY(180deg); }
+.flip:hover .flip-front{ border-color:var(--accent); }
+.flip .ft{ font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:var(--muted); }
+.flip-back .ft{ color:var(--ok); }
+.flip .fx{ font-size:1.02rem; font-weight:600; }
+.flip .fs{ font-size:.93rem; color:var(--muted); }
+.flip .aff{ margin-block-start:auto; font-size:.86rem; font-weight:650; color:var(--accent-ink); display:inline-flex; align-items:center; gap:6px; }
+.flip-back .aff{ color:var(--ok); }
+.flip.mistake .flip-back{ background:var(--accent-soft); }
+.flip.mistake .flip-back .ft, .flip.mistake .flip-back .aff{ color:var(--accent-ink); }
+
+/* Prompt blocks */
+.prompts{ display:grid; gap:14px; }
+.prompts.pair{ grid-template-columns:1fr 1fr; }
+.pblock{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  border-inline-start:5px solid var(--m); box-shadow:var(--shadow);
+  padding-block:16px; padding-inline:18px; display:flex; flex-direction:column; gap:12px; min-inline-size:0;
+}
+.pblock .ptop{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.pblock h3{ font-size:1.02rem; }
+.ptext{
+  margin:0; padding-block:12px; padding-inline:14px; border-radius:var(--radius-sm);
+  background:var(--m-soft); color:var(--text); font-size:.97rem; line-height:1.6;
+  font-style:italic; quotes:"“" "”";
+}
+.ptext::before{ content:open-quote; }
+.ptext::after{ content:close-quote; }
+.ph{ font-style:normal; font-weight:650; color:var(--warn); background:var(--warn-soft); border-radius:5px; padding-inline:3px; }
+.pback{ font-size:.93rem; color:var(--muted); }
+.pback b{ color:var(--text); }
+.pactions{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-block-start:auto; }
+.tried{
+  font:inherit; font-size:.88rem; font-weight:620; cursor:pointer;
+  display:inline-flex; align-items:center; gap:6px; min-block-size:40px;
+  border-radius:999px; padding-block:6px; padding-inline:14px;
+  border:1.5px dashed var(--border-strong); background:transparent; color:var(--muted);
+}
+.tried:hover{ border-color:var(--ok); color:var(--ok); }
+.tried[aria-pressed="true"]{ border-style:solid; border-color:transparent; background:var(--ok-soft); color:var(--ok); }
+.tried.reveal{ animation:popin 300ms ease both; }
+.caption{ font-size:.95rem; color:var(--muted); margin-block-start:12px; }
+.try-head{ display:flex; align-items:center; gap:10px; margin-block-end:12px; }
+.try-head h2{ font-size:1.32rem; }
+.try-head .ico{ background-image:linear-gradient(135deg, var(--accent), var(--accent-2-deep)); color:var(--on-accent); }
+.try-zone{
+  background:linear-gradient(180deg, var(--accent-soft), transparent 75%);
+  border:1px solid var(--border); border-radius:calc(var(--radius) + 4px);
+  padding-block:20px; padding-inline:18px;
+}
+
+/* Lesson 3 */
+.rule{
+  font-size:clamp(1.35rem,4.4vw,1.85rem); font-weight:700; line-height:1.3; letter-spacing:-.015em;
+  padding-block:22px; padding-inline:22px; border-radius:var(--radius);
+  background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow);
+}
+.rule .c1{ color:var(--chat-ink); } .rule .c2{ color:var(--cowork-ink); }
+.verbs{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.verbs .card{ border-block-start:5px solid var(--m); }
+.verbs .vlist{ display:flex; flex-wrap:wrap; gap:6px; margin-block-start:10px; }
+.verbs .v{ background:var(--m-soft); color:var(--m-ink); border-radius:999px; padding-block:3px; padding-inline:12px; font-weight:600; font-size:.93rem; }
+.verbs .arrow{ font-weight:700; color:var(--m-ink); }
+.qlist{ list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+.qlist li{ margin:0; }
+.check{
+  display:flex; gap:12px; align-items:flex-start; cursor:pointer;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding-block:12px; padding-inline:14px;
+}
+.check:hover{ border-color:var(--accent); }
+.check input{ inline-size:22px; block-size:22px; margin:0; margin-block-start:2px; accent-color:var(--accent); flex:0 0 auto; cursor:pointer; }
+.check.on{ background:var(--accent-soft); border-color:var(--accent); }
+.qresult{ margin-block-start:12px; font-weight:600; min-block-size:1.6em; }
+.tells{ list-style:none; padding:0; margin:0; display:grid; gap:8px; }
+.tells li{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0; }
+.tells q{ font-style:italic; }
+
+.quiz{ padding-block:22px; }
+.quiz-top{ display:flex; justify-content:space-between; gap:10px; color:var(--muted); font-size:.88rem; font-weight:600; margin-block-end:10px; }
+.quiz-dots{ display:flex; gap:5px; margin-block-end:16px; }
+.quiz-dots span{ flex:1 1 0; block-size:5px; border-radius:999px; background:var(--border); }
+.quiz-dots .r{ background:var(--ok); } .quiz-dots .w{ background:var(--warn); } .quiz-dots .c{ background:var(--accent); opacity:.6; }
+.quiz-task{ font-size:clamp(1.08rem,3.4vw,1.25rem); font-weight:600; margin-block-end:18px; min-block-size:3em; }
+.quiz-btns{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.qa{
+  font:inherit; font-weight:700; font-size:1.05rem; cursor:pointer; min-block-size:54px;
+  border-radius:var(--radius-sm); border:2px solid var(--m); background:var(--m-soft); color:var(--m-ink);
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+}
+.qa:hover:not([disabled]){ background:var(--m); color:var(--on-accent); }
+.qa[disabled]{ cursor:default; opacity:.55; }
+.qa.picked{ opacity:1; background:var(--m); color:var(--on-accent); }
+.quiz-fb{ margin-block-start:14px; border-radius:var(--radius-sm); padding-block:12px; padding-inline:14px; font-weight:560; }
+.quiz-fb.ok{ background:var(--ok-soft); color:var(--ok); }
+.quiz-fb.no{ background:var(--warn-soft); color:var(--warn); }
+.quiz-fb .why{ display:block; color:var(--text); font-weight:500; }
+.quiz-foot{ display:flex; justify-content:flex-end; margin-block-start:14px; }
+.quiz-score{ text-align:center; }
+.quiz-score .big{ font-size:clamp(1.3rem,4vw,1.6rem); font-weight:700; margin-block:6px 14px; }
+
+.sorter textarea, .compose textarea, .compose input{
+  font:inherit; color:var(--text); background:var(--surface-2); inline-size:100%;
+  border:1.5px solid var(--border-strong); border-radius:var(--radius-sm);
+  padding-block:11px; padding-inline:13px; resize:vertical;
+}
+.sorter textarea{ min-block-size:96px; }
+.sorter textarea:focus, .compose textarea:focus, .compose input:focus{ border-color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-soft); }
+.sorter label, .compose label{ display:block; font-weight:620; margin-block-end:6px; }
+.ex-row{ margin-block:12px 4px; }
+.ex-row .lbl{ font-size:.86rem; color:var(--muted); font-weight:600; margin-block-end:6px; }
+.ex-row .chip{ text-align:start; font-size:.88rem; }
+.sorter .go{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-block-start:12px; }
+.guide-note{ font-size:.88rem; color:var(--muted); }
+.verdict{ margin-block-start:16px; }
+.verdict:empty{ display:none; }
+.vlabel{ display:block; font-size:.78rem; letter-spacing:.09em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-block-end:6px; }
+.vbadge{
+  display:inline-flex; align-items:center; gap:8px; font-weight:750; font-size:1.15rem;
+  border-radius:var(--radius-sm); padding-block:8px; padding-inline:14px;
+  color:var(--m-ink); background:var(--m-soft); border:2px solid var(--m);
+  animation:popin 320ms ease both;
+}
+.m-either{ --m:var(--accent-2-deep); --m-ink:var(--accent-ink); --m-soft:var(--surface-2); }
+.echo{ margin-block:14px; padding-block:12px; padding-inline:14px; border-radius:var(--radius-sm); background:var(--surface-2); border:1px solid var(--border); }
+mark{ border-radius:4px; padding-inline:2px; font-weight:650; }
+mark.hl-chat{ background:var(--chat-soft); color:var(--chat-ink); box-shadow:inset 0 -2px 0 var(--chat); }
+mark.hl-cowork{ background:var(--cowork-soft); color:var(--cowork-ink); box-shadow:inset 0 -2px 0 var(--cowork); }
+.clues{ display:flex; flex-wrap:wrap; gap:6px; margin-block:6px 12px; font-size:.9rem; }
+
+/* Lesson 4 */
+.ingredients{ display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:10px; list-style:none; padding:0; margin:0; }
+.ingredients li{ margin:0; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding-block:14px; padding-inline:12px; box-shadow:var(--shadow); border-block-start:4px solid var(--ing); }
+.ingredients b{ display:block; color:var(--ing-ink, var(--text)); margin-block-end:4px; }
+.ingredients span{ font-size:.88rem; color:var(--muted); display:block; line-height:1.45; }
+.ing-outcome{ --ing:#2563EB; } .ing-inputs{ --ing:#0E8F86; } .ing-deliverable{ --ing:#4338CA; } .ing-constraints{ --ing:#B45309; } .ing-approval{ --ing:#0F6B47; }
+@media (prefers-color-scheme: dark){
+  .ing-outcome{ --ing:#7FB0FF; } .ing-inputs{ --ing:#5FD6C6; } .ing-deliverable{ --ing:#A39DFF; } .ing-constraints{ --ing:#F0A64B; } .ing-approval{ --ing:#7EE0B0; }
+}
+.seg{ display:flex; flex-wrap:wrap; gap:8px; margin-block-end:14px; }
+.switches{ display:grid; gap:8px; margin-block-end:12px; }
+.sw{
+  display:flex; align-items:center; gap:12px; inline-size:100%; text-align:start;
+  font:inherit; color:var(--text); cursor:pointer;
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+  padding-block:10px; padding-inline:12px; min-block-size:48px;
+}
+.sw:hover{ border-color:var(--accent); }
+.sw .track{
+  inline-size:42px; block-size:24px; border-radius:999px; flex:0 0 auto; position:relative;
+  background:var(--border-strong); transition:background-color var(--dur) ease;
+}
+.sw .track::after{
+  content:""; position:absolute; inset-block-start:3px; inset-inline-start:3px;
+  inline-size:18px; block-size:18px; border-radius:50%; background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform var(--dur) ease;
+}
+.sw[aria-checked="true"] .track{ background:var(--ing); }
+.sw[aria-checked="true"] .track::after{ transform:translateX(18px); }
+[dir="rtl"] .sw[aria-checked="true"] .track::after{ transform:translateX(-18px); }
+.sw .nm{ font-weight:650; min-inline-size:92px; }
+.sw .tx{ color:var(--muted); font-size:.9rem; flex:1 1 auto; min-inline-size:0; }
+.sw[aria-checked="false"] .tx{ text-decoration:line-through; opacity:.7; }
+.bulk{ display:flex; gap:8px; flex-wrap:wrap; margin-block-end:14px; }
+.meter{ display:flex; align-items:center; gap:12px; margin-block:6px 12px; font-weight:600; font-size:.95rem; }
+.meter .segs{ display:flex; gap:4px; flex:1 1 auto; max-inline-size:220px; }
+.meter .segs span{ flex:1 1 0; block-size:8px; border-radius:999px; background:var(--border); }
+.meter .segs span.on{ background-image:linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.assembled{ font-style:normal; }
+.assembled .p-outcome{ box-shadow:inset 0 -2px 0 #2563EB; } .assembled .p-inputs{ box-shadow:inset 0 -2px 0 #0E8F86; }
+.assembled .p-deliverable{ box-shadow:inset 0 -2px 0 #4338CA; } .assembled .p-constraints{ box-shadow:inset 0 -2px 0 #B45309; }
+.assembled .p-approval{ box-shadow:inset 0 -2px 0 #0F6B47; }
+.ws{ inline-size:100%; border-collapse:separate; border-spacing:0; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); font-size:.95rem; }
+.ws th, .ws td{ text-align:start; padding-block:11px; padding-inline:14px; border-block-end:1px solid var(--border); vertical-align:top; }
+.ws tr:last-child td{ border-block-end:none; }
+.ws thead th{ background:var(--surface-2); font-size:.8rem; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
+.ws td.weak{ color:var(--warn); }
+.ws td.strong{ color:var(--ok); font-weight:600; }
+.ws th[scope="row"]{ font-weight:650; }
+.compose .fields{ display:grid; gap:12px; margin-block-end:14px; }
+.compose .hint{ font-size:.85rem; color:var(--muted); font-weight:500; display:block; }
+.empty-prev{ color:var(--muted); font-style:italic; }
+.ptext.empty::before, .ptext.empty::after{ content:none; }
+
+/* Lesson 5 */
+.lib-grid{ display:grid; gap:14px; }
+.lib-count{ font-size:.9rem; color:var(--muted); margin-block:10px 12px; }
+
+/* Lesson 6 + 7 */
+.statement{ font-size:1.22rem; font-weight:650; margin-block-end:8px; }
+.habit-flow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-weight:600; }
+.habit-flow .step{ background:var(--surface); border:1px solid var(--border); border-radius:999px; padding-block:8px; padding-inline:16px; box-shadow:var(--shadow); }
+.habit-flow .arr{ color:var(--accent-ink); font-weight:700; }
+.more{ margin-block-start:14px; }
+details.more{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); }
+details.more > summary{ cursor:pointer; padding-block:12px; padding-inline:16px; font-weight:620; list-style:none; display:flex; justify-content:space-between; gap:10px; }
+details.more > summary::-webkit-details-marker{ display:none; }
+details.more > summary::after{ content:"+"; color:var(--muted); font-size:1.2rem; line-height:1; }
+details.more[open] > summary::after{ content:"–"; }
+details.more .inner{ padding-block:4px 16px; padding-inline:16px; display:grid; gap:12px; }
+.checklist{ list-style:none; padding:0; margin:0; display:grid; gap:8px; counter-reset:c; }
+.checklist li{ margin:0; }
+.checklist .check span b{ color:var(--accent-ink); margin-inline-end:4px; }
+.checklist .check.on span{ text-decoration:line-through; text-decoration-color:var(--muted); }
+.cl-meta{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-block-start:10px; font-size:.9rem; color:var(--muted); }
+.habits{ list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+.habits li{ display:flex; gap:12px; align-items:flex-start; margin:0; }
+code{ font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:.92em; background:var(--surface-2); border:1px solid var(--border); border-radius:5px; padding-inline:5px; }
+.qref{ border:2px solid var(--accent); }
+.qref h2{ font-size:1.1rem; display:flex; align-items:center; gap:8px; margin-block-end:12px; }
+.qref dl{ margin:0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 16px; }
+.qref dt{ font-weight:800; letter-spacing:.08em; font-size:.82rem; color:var(--accent-ink); padding-block-start:2px; }
+.qref dd{ margin:0; font-size:.97rem; }
+.qref .qa-row{ display:flex; gap:8px; flex-wrap:wrap; margin-block-start:16px; }
+.help-rows{ display:grid; gap:8px; }
+.help-row{ display:flex; gap:12px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-sm); padding-block:12px; padding-inline:14px; }
+.help-row .k{ font-weight:650; min-inline-size:110px; }
+
+/* Lesson footer nav */
+.lesson-nav{
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  border-block-start:1px solid var(--border); padding-block-start:22px; margin-block-start:10px;
+}
+.lesson-nav .right{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+.done-note{ color:var(--ok); font-weight:650; display:inline-flex; align-items:center; gap:6px; }
+
+/* Finish */
+.badge-card{
+  text-align:center; background:var(--surface); border:1px solid var(--border); border-radius:calc(var(--radius) + 6px);
+  box-shadow:var(--shadow-lift); padding-block:34px 28px; padding-inline:22px; margin-block-end:28px;
+  animation:popin 420ms ease both;
+}
+.medal{
+  inline-size:92px; block-size:92px; margin-inline:auto; margin-block-end:16px; border-radius:50%;
+  background-image:linear-gradient(135deg, var(--accent), var(--accent-2));
+  display:flex; align-items:center; justify-content:center; color:#fff;
+  box-shadow:0 0 0 8px var(--accent-soft), var(--shadow-lift);
+}
+@media (prefers-color-scheme: dark){ .medal{ color:#0B1220; } }
+.medal svg{ inline-size:46px; block-size:46px; }
+.badge-card h1{ font-size:clamp(1.7rem,5.5vw,2.3rem); }
+.badge-card p{ color:var(--muted); margin-block:10px 18px; }
+
+/* ---------- Modal ---------- */
+.overlay{
+  position:fixed; inset:0; z-index:60; background:rgba(13,20,33,.55);
+  display:flex; align-items:center; justify-content:center; padding:16px; overflow:auto;
+}
+.modal{
+  background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:var(--radius);
+  box-shadow:var(--shadow-lift); inline-size:100%; max-inline-size:520px;
+  padding-block:22px; padding-inline:22px; animation:slidein 260ms ease both; margin-block:auto;
+}
+.modal h2{ font-size:1.3rem; margin-block-end:14px; }
+.modal ol{ list-style:none; padding:0; margin:0 0 14px; display:grid; gap:10px; }
+.modal li{ display:flex; gap:12px; align-items:flex-start; margin:0; }
+.modal .ico{ inline-size:38px; block-size:38px; }
+.modal .note{ font-size:.93rem; color:var(--text); background:var(--warn-soft); border-radius:var(--radius-sm); padding-block:10px; padding-inline:12px; }
+.modal .row{ display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-block-start:18px; }
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed; inset-block-end:20px; inset-inline-start:50%; z-index:80;
+  transform:translateX(-50%) translateY(20px);
+  inline-size:max-content; max-inline-size:min(560px, calc(100vw - 28px));
+  background:#0F3D2E; color:#fff; border-radius:16px;
+  padding-block:12px; padding-inline:20px; font-size:.95rem; font-weight:560; line-height:1.45;
+  opacity:0; pointer-events:none; transition:opacity var(--dur) ease, transform var(--dur) ease;
+  box-shadow:var(--shadow-lift); text-align:center;
+}
+.toast b{ color:#BFF3DA; }
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ---------- Footer ---------- */
+.foot{
+  flex:0 0 auto; margin-block-start:40px; padding-block:20px 30px; padding-inline:20px;
+  border-block-start:1px solid var(--border); color:var(--muted); font-size:.86rem; text-align:center;
+}
+.foot p{ margin-block-end:4px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width:900px){
+  .ingredients{ grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); }
+}
+@media (max-width:760px){
+  .topbar .menu-btn{ display:inline-flex; }
+  .shell{ grid-template-columns:minmax(0,1fr); gap:0; padding-block-start:14px; }
+  .rail{ display:none; position:static; margin-block-end:18px; }
+  .shell.menu-open .rail{ display:block; animation:slidein 200ms ease both; }
+  .compare, .prompts.pair, .verbs{ grid-template-columns:minmax(0,1fr); }
+  .tiles, .flips{ grid-template-columns:minmax(0,1fr); }
+  .top-meta .pct{ display:none; }
+}
+@media (max-width:520px){
+  body{ font-size:16px; }
+  .home, .shell{ padding-inline:14px; }
+  .topbar{ padding-inline:14px; }
+  .brand .bt small{ display:none; }
+  .brand .bt-long{ display:none; }
+  .topbar .menu-btn{ padding-inline:12px; }
+  .card, .pblock, .try-zone{ padding-inline:14px; }
+  .steps li{ padding-inline:52px 12px; }
+  .steps li::before{ inset-inline-start:12px; }
+  .progress-card{ padding-inline:16px; gap:16px; }
+  .progress-card .btn{ inline-size:100%; }
+  .quiz-btns{ grid-template-columns:1fr 1fr; }
+  .sw .nm{ min-inline-size:0; }
+  .sw{ flex-wrap:wrap; }
+  .sw .tx{ flex-basis:100%; }
+  .ws thead{ display:none; }
+  .ws, .ws tbody, .ws tr, .ws td, .ws th{ display:block; inline-size:100%; }
+  .ws tr{ border-block-end:1px solid var(--border); padding-block:8px; }
+  .ws tr:last-child{ border-block-end:none; }
+  .ws th, .ws td{ border:none; padding-block:3px; }
+  .ws td::before{ content:attr(data-label) ": "; font-weight:650; color:var(--muted); }
+  .qref dl{ grid-template-columns:minmax(0,1fr); gap:2px; }
+  .qref dd{ margin-block-end:8px; }
+  .help-row{ flex-wrap:wrap; gap:2px 12px; }
+  .lesson-nav .right{ inline-size:100%; }
+  .lesson-nav .btn-primary{ inline-size:100%; }
+}
+
+/* ---------- Print ---------- */
+@media print{
+  body{ background:#fff; color:#000; font-size:11.5pt; }
+  .topbar, .rail, .lesson-nav, .toast, .overlay, .skip, .foot, .pactions, .btn, .chip, .tried, .no-print{ display:none !important; }
+  .shell{ display:block; padding:0; }
+  .card, .pblock, .tile, .steps li, .flip-face{ box-shadow:none !important; border-color:#bbb !important; break-inside:avoid; }
+  a{ color:#000; text-decoration:none; }
+  /* "Print" on the quick reference card prints only the card */
+  html.print-qr body *{ visibility:hidden !important; }
+  html.print-qr #qref, html.print-qr #qref *{ visibility:visible !important; }
+  html.print-qr #qref{
+    position:absolute; inset-block-start:0; inset-inline-start:0; inline-size:100%;
+    border:2px solid #000 !important; box-shadow:none !important; background:#fff !important; color:#000 !important;
+  }
+  html.print-qr #qref dt{ color:#000 !important; }
+  html.print-qr #qref .ph{ background:none; color:#000; }
+  html.print-qr #qref .qa-row{ display:none !important; }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *, *::before, *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
+  .btn:hover, .lcard:hover{ transform:none !important; }
+  /* Flip cards crossfade instead of rotating */
+  .flip-inner{ transform:none !important; }
+  .flip-face{ transition:opacity 180ms linear !important; }
+  .flip-back{ transform:none; opacity:0; }
+  .flip[aria-pressed="true"] .flip-back{ opacity:1; }
+  .flip[aria-pressed="true"] .flip-front{ opacity:0; }
+}
+</style>
+</head>
+<body>
+<span id="home"></span>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" role="banner">
+  <a class="brand" href="#home" aria-label="Copilot Cowork — Learn and Try, home">
+    <span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/></svg></span>
+    <span class="bt"><span class="bt-long">Cowork — </span>Learn &amp; Try <small>· AB Volvo pilot</small></span>
+  </a>
+  <div class="top-meta">
+    <span class="pct" id="top-progress"></span>
+    <button type="button" class="btn btn-ghost btn-sm menu-btn" id="menu-btn" aria-expanded="false" aria-controls="rail" hidden>
+      <svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span id="menu-label">Lessons</span>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="page" tabindex="-1"></main>
+
+<footer class="foot" role="contentinfo">
+  <p><em>Prepared for AB Volvo's Copilot Cowork pilot · Based on Microsoft's Copilot Cowork guidance and the AB Volvo use-case library.</em></p>
+  <p><button type="button" class="btn-link" data-action="reset">Reset my progress</button></p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="sr-only" id="live" aria-live="polite" aria-atomic="true"></div>
+
+<div class="overlay" id="explainer" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="explainer-h">
+    <h2 id="explainer-h">How "Try it" works</h2>
+    <ol>
+      <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span><span><strong>1. We copy the prompt for you</strong></span></li>
+      <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg></span><span><strong>2. Copilot opens in a new tab</strong> (select <strong>Cowork</strong> next to <strong>Chat</strong> if needed)</span></li>
+      <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>3. Paste and go.</strong> Ctrl+V (⌘V on Mac), then Enter.</span></li>
+    </ol>
+    <p class="note">Prompts with <span class="ph">[brackets]</span> are templates — replace the bracketed parts with your own details before you send.</p>
+    <div class="row">
+      <button type="button" class="btn btn-ghost" data-action="explainer-cancel">Not now</button>
+      <button type="button" class="btn btn-primary" data-action="explainer-go" id="explainer-go">Got it — copy &amp; open Copilot</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CONFIG — edit these links and help contacts (programme team)
+   ===================================================================== */
+const CONFIG = {
+  CHAT_URL:   "https://copilot.cloud.microsoft/chat", // Microsoft Copilot Chat
+  COWORK_URL: "https://copilot.cloud.microsoft/",     // Open Copilot, then select Cowork next to Chat
+  // Alternative entry point that also works: https://m365.cloud.microsoft/
+  HELP: {
+    community: "[Pilot Teams channel]",
+    champion:  "[Your Cowork champion]",
+    support:   "[Support channel for access or licences]"
+  }
+};
+
+/* =====================================================================
+   CONTENT — all copy lives below. Edit text freely; keep the ids.
+   Inline formatting in copy: **bold**, *italic*,
+   {community} {champion} {support} = the CONFIG.HELP values,
+   [anything in brackets] is highlighted as a fill-in placeholder.
+   ===================================================================== */
+
+/* Toasts and small messages */
+const MSG = {
+  copied:        "Copied ✓",
+  copyFailed:    "Couldn't copy automatically — select the prompt and press Ctrl+C (⌘C).",
+  tryChat:       "Prompt copied. Paste it with Ctrl+V (⌘V on Mac) and press Enter.",
+  tryCowork:     "Prompt copied. In Copilot, select <b>Cowork</b> in the toggle next to Chat, then paste with Ctrl+V (⌘V).",
+  tryFailed:     "Copilot is opening — we couldn't copy automatically, so copy the prompt from this page by hand.",
+  openCowork:    "In Copilot, select <b>Cowork</b> in the toggle next to Chat.",
+  lessonDone:    "Lesson {n} done — nice. You're getting the hang of it.",
+  firstCowork:   "Your first Cowork task — that's the big step.",
+  triedOn:       "Marked as tried ✓",
+  triedOff:      "Unmarked.",
+  roleSet:       "Examples in lessons 3, 5 and 6 now use: {role}.",
+  roleOther:     "You'll see the general examples in lessons 3, 5 and 6.",
+  resetConfirm:  "Reset my progress? This clears completed lessons, tried prompts, your area and your checklist on this device.",
+  resetDone:     "Progress reset.",
+  emptyPrompt:   "Write something first.",
+  allReady:      "All seven lessons done — you're Cowork-ready."
+};
+
+/* Role chips on the home page. "other" shows the general examples. */
+const ROLES = [
+  { id: "programmes",    label: "Truck programmes" },
+  { id: "purchasing",    label: "Purchasing" },
+  { id: "quality",       label: "Quality" },
+  { id: "sales",         label: "Sales & dealers" },
+  { id: "aftermarket",   label: "Aftermarket" },
+  { id: "manufacturing", label: "Manufacturing" },
+  { id: "finance",       label: "Finance" },
+  { id: "people",        label: "People & Culture" },
+  { id: "it",            label: "IT" },
+  { id: "other",         label: "Other" }
+];
+
+/* Lesson 3 quiz — "Sort it!" (answer: "chat" or "cowork") */
+const QUIZ = [
+  { task: `What does this procedure say about containment?`, answer: "chat", verdict: "Chat", why: `one question, one answer.` },
+  { task: `Prepare my quarterly review with this supplier: delivery, quality escapes, open claims, price development and what we agreed last quarter.`, answer: "cowork", verdict: "Cowork", why: `several sources, one deliverable.` },
+  { task: `Tighten this paragraph for the dealer newsletter.`, answer: "chat", verdict: "Chat", why: `rewriting text in one turn.` },
+  { task: `Build the dossier for this field quality issue with occurrences, containment, open actions and owners.`, answer: "cowork", verdict: "Cowork", why: `many sources, one evidence trail.` },
+  { task: `Who is the owner of the changeover plan?`, answer: "chat", verdict: "Chat", why: `a lookup.` },
+  { task: `Every weekday at 07:00, give me a one-page pulse on my truck programme.`, answer: "cowork", verdict: "Cowork, on a schedule", why: `it comes back every day.` },
+  { task: `Explain this acronym in the gate minutes.`, answer: "chat", verdict: "Chat", why: `a quick question.` },
+  { task: `Turn these incident notes into three communications for stakeholders, the service desk and a closing summary.`, answer: "cowork", verdict: "Cowork", why: `several deliverables from one ask.` }
+];
+const QUIZ_SCORE = [ // first row whose "min" the score reaches
+  { min: 7, text: "you've got the instinct." },
+  { min: 5, text: "a good feel already — look at the verb in the ones you missed." },
+  { min: 0, text: "worth another go — listen for the verb." }
+];
+
+/* Lesson 3 sorter — a transparent rule of thumb. Edit the word lists freely. */
+const SORTER = {
+  coworkVerbs:   ["build", "prepare", "consolidate", "assemble", "compile", "create", "reconcile", "schedule", "track"],
+  verbsNeedAnd:  ["draft", "analyse", "analyze"],          // Cowork when the task also has "… and …"
+  schedule:      ["every day", "every week", "every weekday", "every morning", "every monday", "every tuesday", "every wednesday", "every thursday", "every friday", "each week", "each day"],
+  aggregation:   ["all my", "every", "across"],
+  lastPeriod:    /\bthe last (?:\w+ )?(?:weeks?|months?)\b/gi,  // "the last 6 months", "the last three weeks"
+  deliverables:  ["deck", "presentation", "workbook", "spreadsheet", "tracker", "report", "pack", "dossier", "brief", "documents", "emails", "communications"],
+  chatOpeners:   ["what", "when", "who", "where", "does", "is"],
+  chatPhrases:   ["can you explain"],
+  chatVerbs:     ["summarise", "summarize", "explain", "rewrite", "tighten", "translate", "brainstorm", "suggest"],
+  shortWords:    15,      // a single sentence this short leans Chat
+  minAnds:       2,       // this many " and " joins (or list commas) leans Cowork
+  margin:        2,       // score difference needed for a clear verdict
+  examples: [
+    `What does this procedure say about containment?`,
+    `Prepare my quarterly review with this supplier: delivery, quality escapes, open claims, price development and what we agreed last quarter.`,
+    `Summarise the open supplier claims from the last three months.`,
+    `Every Monday, consolidate the open actions across all my project sites into one tracker.`
+  ],
+  either: `Could be either — here's how to tell`,
+  eitherHelp: `If you want a quick answer to read now, use **Chat**. If you want a finished file back — a tracker, deck, report or set of drafts — say so and use **Cowork**.`,
+  disclaimer: `This listens for verbs and clues — it's a guide, not a judge.`
+};
+
+/* Lesson 4 — the five ingredients (also used for the "write your own" form) */
+const INGREDIENTS = [
+  { key: "outcome",     name: "Outcome",     hint: `One sentence: what "done" looks like`,           placeholder: `e.g. Prepare a two-page briefing for Thursday's meeting with [fleet customer].` },
+  { key: "inputs",      name: "Inputs",      hint: `People, files, sites or time period`,            placeholder: `e.g. Use our account file and the last three meeting recaps.` },
+  { key: "deliverable", name: "Deliverable", hint: `A Word doc, a deck, a draft email`,              placeholder: `e.g. Save it as a Word document with headings and cited claims.` },
+  { key: "constraints", name: "Constraints", hint: `Length, template, audience, what to avoid`,       placeholder: `e.g. No pricing detail.` },
+  { key: "approval",    name: "Approval",    hint: `What you want to check before it happens`,        placeholder: `e.g. Draft only — don't send or share it anywhere.` }
+];
+
+/* Lesson 4 — brief builder examples */
+const BRIEF_EXAMPLES = [
+  { id: "fleet", label: "Fleet customer briefing", bare: `Tell me about this customer.`, parts: {
+      outcome:     `Prepare a two-page briefing for Thursday's meeting with [fleet customer].`,
+      inputs:      `Use our account file and the last three meeting recaps.`,
+      deliverable: `Save it as a Word document with headings and cited claims.`,
+      constraints: `No pricing detail.`,
+      approval:    `Draft only — don't send or share it anywhere.` } },
+  { id: "supplier", label: "Supplier review", bare: `Prepare my supplier review.`, parts: {
+      outcome:     `Prepare my quarterly review with [supplier] and the five points I should press on.`,
+      inputs:      `Use our delivery, quality and claims reports and the notes from last quarter's review.`,
+      deliverable: `Give me a short PowerPoint with the evidence and talking points.`,
+      constraints: `Keep it to six slides and stick to facts from our reports.`,
+      approval:    `Don't contact the supplier — draft only.` } }
+];
+
+/* Lesson 4 — weak vs strong */
+const WEAK_STRONG = [
+  { part: "Outcome",     weak: `"Tell me about this customer"`, strong: `"A two-page briefing for Thursday's meeting"` },
+  { part: "Inputs",      weak: `"Use whatever you can find"`,   strong: `"Our account file and the last three recaps"` },
+  { part: "Deliverable", weak: `"Make it good"`,                strong: `"Two pages, headings, cited claims"` },
+  { part: "Constraints", weak: `"Keep it short"`,               strong: `"No pricing detail, use our standard template"` },
+  { part: "Approval",    weak: `Not stated`,                    strong: `"Draft only — don't send or share it"` }
+];
+
+/* Lesson 5 — practice library (prompts verbatim from the AB Volvo use-case library).
+   role: one of the ROLES ids, or "any" for every role. */
+const LIBRARY = [
+  { id: "lib-gate", role: "programmes", title: "Product gate decision pack",
+    prompt: `Build my gate review pack for the next range update: status per workstream, open risks with owners and dates, the three decisions I need from the board, and a one-slide summary. Use the programme files in my team site and last month's gate minutes.`,
+    back: `a review pack and summary slide, ready for your edits.` },
+  { id: "lib-supplier", role: "purchasing", title: "Supplier performance review pack",
+    prompt: `Prepare my quarterly review with this supplier: delivery performance, quality escapes, open claims and price development from our reports, the history of what we agreed last quarter, and the five points I should press on.`,
+    back: `a review pack with talking points.` },
+  { id: "lib-rfq", role: "purchasing", title: "RFQ comparison and award note",
+    prompt: `Normalise these four quotations into one comparison table on the same basis: piece price, tooling, logistics, payment terms and volume assumptions. Highlight where assumptions differ, then draft the award recommendation.`,
+    back: `one comparison table and a draft award note.` },
+  { id: "lib-dossier", role: "quality", title: "Field quality issue dossier",
+    prompt: `Build the dossier for this field quality issue: how many occurrences and on which build dates, current containment, what engineering has concluded so far, open actions with owners, and the decision the quality board needs to take.`,
+    back: `a complete dossier for the quality board.` },
+  { id: "lib-audit", role: "quality", title: "Audit preparation pack",
+    prompt: `Prepare us for the upcoming quality audit: pull the relevant procedures and records from our team sites, list every finding from the last audit with its closure status, and give me the gaps we still need to close with owners.`,
+    back: `an evidence pack and an open-gap list.` },
+  { id: "lib-precall", role: "sales", title: "Pre-call account snapshot",
+    prompt: `Before my meeting with this fleet customer, give me a snapshot: what we last agreed, open quotes, recent service issues, who from their side I am meeting, and three questions worth asking.`,
+    back: `a short briefing you can read in two minutes.` },
+  { id: "lib-dealer", role: "sales", title: "Dealer performance review pack",
+    prompt: `Build the quarterly review pack for this dealer group: order intake, deliveries, market share, aftersales attach rate and the actions we agreed last quarter with their status. Add commentary on what changed and why.`,
+    back: `a review pack with commentary.` },
+  { id: "lib-bulletin", role: "aftermarket", title: "Workshop bulletin and localisation",
+    prompt: `Draft a workshop bulletin for this repair procedure using the engineering notes attached: symptom, diagnosis steps, parts needed and time estimate. Generate a simple illustrative diagram, then give me Swedish, French and German versions.`,
+    back: `a bulletin with a diagram, in three languages.` },
+  { id: "lib-contracts", role: "aftermarket", title: "Service contract profitability review",
+    prompt: `Analyse the attached service contract file: which contracts are running below margin, what is driving the cost, and which clauses we should change at renewal. Give me the ranked list and a renegotiation brief for the worst ten.`,
+    back: `a ranked list and a renegotiation brief.` },
+  { id: "lib-ci", role: "manufacturing", title: "Continuous improvement case write-up",
+    prompt: `Write up our improvement case for the final-assembly bottleneck: problem statement, the data from the attached cycle-time file, root-cause analysis, countermeasures with owners, and the expected takt gain. Use our standard structure.`,
+    back: `a structured improvement case.` },
+  { id: "lib-changeover", role: "manufacturing", title: "Line changeover readiness check",
+    prompt: `Check readiness for next month's line changeover: which engineering changes are confirmed, which parts are not yet at the line, what operator training is outstanding. Give me a readiness table and the top five risks.`,
+    back: `a readiness table and top-five risks.` },
+  { id: "lib-variance", role: "finance", title: "Month-end variance pack",
+    prompt: `From the attached month-end extracts, build the variance analysis against budget and prior year by cost category, write the commentary explaining the three largest movements, and produce the review deck.`,
+    back: `a workbook, commentary and a review deck.` },
+  { id: "lib-onboarding", role: "people", title: "Role onboarding pack",
+    prompt: `Build a 30-60-90 onboarding pack for a new manufacturing engineer at our plant: what they should learn each phase, which internal material to read, who they should meet and why, and a suggested first-month meeting plan.`,
+    back: `an onboarding pack and meeting plan.` },
+  { id: "lib-survey", role: "people", title: "Engagement survey theme analysis",
+    prompt: `Analyse the free-text comments in the attached engagement export: group them into themes, show how often each appears per unit, include representative anonymised quotes, and propose three actions per unit.`,
+    back: `themes, quotes and actions per unit.` },
+  { id: "lib-incident", role: "it", title: "Incident communication drafting",
+    prompt: `Turn these incident notes into three communications: a short status note for business stakeholders, a detailed update for the service desk, and a closing summary with root cause and prevention. Leave them as drafts.`,
+    back: `three ready-to-review drafts.` },
+  { id: "lib-adoption", role: "it", title: "Application adoption review",
+    prompt: `From the attached usage and ticket exports, review adoption of this internal application: where usage is strong or weak, the top support themes, and three recommendations. Deliver a workbook and a short steering deck.`,
+    back: `a workbook and a steering deck.` },
+  { id: "lib-hub", role: "any", title: "Project knowledge hub",
+    prompt: `Search all my emails, Teams chats, and SharePoint files related to [project] from the last month. Create a Word document organizing everything: key decisions made, open questions, responsible parties, timeline, and risks.`,
+    back: `one Word document that pulls it all together.` }
+];
+const LIBRARY_INTRO = `*Real tasks from AB Volvo's own use-case library. Pick one from your area, replace the [brackets], and run it.*`;
+const LIBRARY_TIP   = `Where a prompt says "this supplier" or "the attached file", add it with the **+** button in Cowork (files, people, meetings, or cloud files from OneDrive, SharePoint or Teams).`;
+
+/* Lesson 6 — scheduled prompts (role-aware; "any" is the general one) */
+const SCHEDULES = [
+  { id: "rep-programmes",    role: "programmes",    label: "Truck programmes",
+    prompt: `Every weekday at 07:00, give me a one-page pulse on my truck programme: decisions taken overnight, new blockers, anything waiting on me, and anything that slipped since yesterday. Under 300 words, only what changed.` },
+  { id: "rep-manufacturing", role: "manufacturing", label: "Manufacturing",
+    prompt: `Every weekday at 06:00, build the morning meeting brief for my plant: output versus plan, the top stoppage causes overnight, open quality alerts and anything escalated to me. One page, bullet form.` },
+  { id: "rep-aftermarket",   role: "aftermarket",   label: "Aftermarket",
+    prompt: `Every morning at 07:30, summarise open uptime escalations in my market: vehicles down over 48 hours, repeat repairs on the same fault, and where workshop capacity is the constraint. Flag what needs my decision.` },
+  { id: "rep-any",           role: "any",           label: "Any role",
+    prompt: `Every Friday at 4 PM, compile a summary of this week's key emails, Teams discussions, and meetings related to [my active project]. Send me the digest as a Teams message with: highlights, decisions made, action items, and items carrying over to next week.` }
+];
+const SKILL_PROMPT = { id: "rep-skill", prompt: `Turn what we just did into a reusable skill so I can run it again by name.` };
+
+/* Lesson 7 — first-week checklist */
+const CHECKLIST = [
+  `Pick one real task from your week — something that slows you down.`,
+  `Open Cowork and brief it with the five ingredients.`,
+  `Read the steps, approve, and step away — it'll ask if it needs you.`,
+  `Review the result and ask for changes in the same conversation.`,
+  `If it repeats, schedule it or save it as a skill.`,
+  `Share a prompt that worked in {community}.`
+];
+
+/* Lesson 7 — quick reference card (label, text). Used for display, Copy all and Print. */
+const QREF = [
+  ["OPEN",    `Copilot › select **Cowork** next to **Chat**`],
+  ["DECIDE",  `Need help? Chat. Need it done? Cowork.`],
+  ["BRIEF",   `Outcome · Inputs · Deliverable · Constraints · Approval`],
+  ["APPROVE", `Check the preview; **Send**/**Post**/**Create**, **Always allow**, or **Cancel**`],
+  ["STOP",    `Pause or cancel any time`],
+  ["REPEAT",  `"Run this every Monday at 08:00"`],
+  ["HELP",    `Community: {community} · Champion: {champion} · Support: {support}`]
+];
+
+/* The seven lessons. Each lesson is a list of blocks; block types are rendered below. */
+const LESSONS = [
+  { n: 1, title: "Meet Cowork", minutes: "2 min", blocks: [
+    { type: "compare", title: "From asking to delegating",
+      chat:   { title: "Copilot Chat — you ask, it answers.", body: "Quick questions, drafts and ideas. You stay in the conversation the whole way." },
+      cowork: { title: "Copilot Cowork — you hand over a whole task.", body: "Describe the result you want, let it work, and come back to a finished document, deck, workbook or set of drafts." },
+      kicker: "*Chat helps you understand. Cowork gets the work done.*" },
+    { type: "steps", title: "How it works — three steps", items: [
+      `**You describe the outcome** in plain language — say what "done" looks like.`,
+      `**Cowork plans and does the work** — it shows its steps as it works across your mail, files, meetings and Teams.`,
+      `**You review and approve** — it asks before anything sensitive, and you check the result.` ] },
+    { type: "text", title: "Where to find it", card: true, paras: [
+      `Open Microsoft Copilot (browser at copilot.cloud.microsoft, or in Outlook and Teams, or the Copilot desktop and mobile apps) and select **Cowork** in the toggle next to **Chat**.`,
+      `Finished files appear in the side panel, where you can preview or download them.`,
+      `*If you don't see Cowork, contact {support}.*` ] },
+    { type: "try", title: "Try it now — feel the difference", layout: "pair", prompts: [
+      { id: "l1-chat", mode: "chat", title: "Ask in Chat",
+        text: `Summarize the Teams meeting I just attended. Highlight the key discussion points, decisions made, action items, owners and deadlines.` },
+      { id: "l1-cowork", mode: "cowork", title: "Hand it to Cowork",
+        text: `Take care of the follow-up from my most recent Teams meeting. Summarize the key decisions and action items, identify the owners and deadlines, create an action tracker, and prepare the follow-up email for the attendees. Let me review it before anything is sent.` } ],
+      caption: "*Same meeting. Chat helps you understand it. Cowork turns it into action.*" }
+  ]},
+  { n: 2, title: "You're in control", minutes: "3 min", blocks: [
+    { type: "points", items: [
+      { icon: "eye",      title: "You see the steps.",      body: `Cowork shows each step in the conversation and side panel as it works.` },
+      { icon: "approve",  title: "It asks before acting.",  body: `Before sending an email, posting a Teams message or scheduling a meeting, it shows a preview and waits for you. The button is labelled with the action — for example **Send**, **Post** or **Create**. **Always allow** (from the arrow next to that button) skips similar prompts for the rest of that conversation. **Cancel** stops it.` },
+      { icon: "question", title: "It asks when unsure.",    body: `Sometimes it asks a clarifying question with choices to pick from — or type your own answer, or **Skip**.` },
+      { icon: "pause",    title: "Pause or stop any time.", body: `Pause it (finish the current step, or immediately), resume when ready, or cancel the task.` } ] },
+    { type: "tiles", title: "Safe by design", items: [
+      { icon: "person",   title: "It only sees what you can see.", body: `It works under your own sign-in. If you couldn't open a file this morning, Cowork can't open it this afternoon.` },
+      { icon: "rules",    title: "AB Volvo's rules still apply.",  body: `Sensitivity labels, sharing rules and company policies keep working as they do today.` },
+      { icon: "lock",     title: "Your data isn't used to train AI models.", body: `` },
+      { icon: "folder",   title: "Your work stays yours.",         body: `What Cowork creates stays in your own Microsoft 365, under the same rules as the rest of your files.` } ] },
+    { type: "flips", title: "Myth or fact?", lead: "Tap a card to flip it.", variant: "myth", items: [
+      { front: `"Cowork is a new app I need to install."`, back: `It's part of Microsoft Copilot, which you already have.` },
+      { front: `"Cowork acts on its own."`, back: `It shows its steps, and sensitive actions wait for your approval.` },
+      { front: `"Cowork replaces Copilot Chat."`, back: `Chat is still the right tool for quick, one-off help.` },
+      { front: `"Cowork can reach any system in the company."`, back: `It works with Microsoft 365, plus connected sources that have been enabled.` } ] },
+    { type: "try", title: "Try it now — a safe first task", prompts: [
+      { id: "l2-calendar", mode: "cowork", title: "Read and propose — nothing is sent",
+        text: `Review my calendar for the next two weeks. Identify meetings I can likely decline — no agenda, too many attendees, low relevance to my role. Protect my existing focus blocks. Flag conflicts. Give me an action plan with draft decline messages, and don't send anything.` } ],
+      caption: "*Watch for the approval step — nothing is declined or sent without you.*" }
+  ]},
+  { n: 3, title: "Chat or Cowork?", minutes: "4 min", blocks: [
+    { type: "rule", title: "The rule", chat: "Use Chat when you need help.", cowork: "Use Cowork when you need the work done." },
+    { type: "verbs", title: "Listen for the verb", chat: ["summarise", "explain", "draft", "ask"], cowork: ["build", "prepare", "consolidate", "assemble"] },
+    { type: "questions", title: "Four quick questions", lead: "Think of a task. Tick each one that's a yes.", items: [
+      `Do I know what "done" looks like?`,
+      `Does it need several steps or several sources?`,
+      `Am I happy to check the result rather than watch it?`,
+      `Would I have asked a colleague to spend an hour on it?` ],
+      rule: "*Three or four yes = Cowork. One or two = Chat.*" },
+    { type: "tells", title: "The tells", items: [
+      { say: `"and… and… and…"`, mode: "cowork" },
+      { say: `"all my… / every… / the last six months of…"`, mode: "cowork" },
+      { say: `"what / when / who / does…"`, mode: "chat" } ],
+      kicker: "*If you keep pasting context into Chat again and again, it's already a Cowork task.*" },
+    { type: "quiz", title: "Sort it!", lead: "Eight AB Volvo tasks. Is each one for Chat or Cowork?" },
+    { type: "sorter", title: "Type your own task" },
+    { type: "roleExample", title: "Try it now — a task from your area",
+      lead: "Here's a real task from AB Volvo's use-case library. Notice the clues that make it a Cowork job." }
+  ]},
+  { n: 4, title: "Write a great ask", minutes: "4 min", blocks: [
+    { type: "ingredients", title: "Five ingredients" },
+    { type: "builder", title: "Brief builder", lead: "Switch the ingredients on and off and watch the prompt change." },
+    { type: "table", title: "Weak vs strong",
+      kicker: "*The strong version takes twenty seconds longer to write — and saves an hour of rework.*" },
+    { type: "flips", title: "Four common mistakes", lead: "Tap a card to see the fix.", variant: "mistake", items: [
+      { front: `Chat-sized asks`, sub: `One-line requests with no outcome`, back: `Say what you want back and by when.` },
+      { front: `No definition of done`, sub: `"Make it good, keep it short"`, back: `Name the length, structure and audience.` },
+      { front: `Unnamed sources`, sub: `"Use whatever you can find"`, back: `Point at the files, sites or threads.` },
+      { front: `Watching the run`, sub: `Waiting on screen for minutes`, back: `Brief it, step away, review later.` } ] },
+    { type: "compose", title: "Try it now — write your own", lead: "Fill in the five ingredients for a real task. Your prompt builds itself below." }
+  ]},
+  { n: 5, title: "Cowork at AB Volvo", longTitle: "Cowork at AB Volvo — practice library", minutes: "5 min", blocks: [
+    { type: "library" }
+  ]},
+  { n: 6, title: "Make it repeat", minutes: "2 min", blocks: [
+    { type: "text", statement: "Some work comes back every day or week. Set it up once.", paras: [
+      `Cowork can run prompts on a schedule. You'll find scheduled tasks under **Automations** on the Cowork home, where you can view, edit, reschedule or clean them up.` ] },
+    { type: "habit", title: "The habit", steps: ["Run it once by hand until it's right", "Then ask Cowork to repeat it"] },
+    { type: "text", title: "Save your method", card: true, paras: [
+      `You can ask Cowork to turn a task that worked into a **custom skill** — your reusable instructions, so next time one sentence is enough. (Find them under **Customize** on the Cowork home.)` ] },
+    { type: "repeat", title: "Try it now — pick one", lead: "Here's the one for your area. Replace any [brackets] before you send." }
+  ]},
+  { n: 7, title: "Your first week", minutes: "2 min", blocks: [
+    { type: "checklist", title: "Checklist" },
+    { type: "habits", title: "Three good habits", items: [
+      { icon: "check", text: `Check facts, figures and recipients before you approve.` },
+      { icon: "scale", text: `Use Cowork when the work is worth it — Chat for quick questions.` },
+      { icon: "cost",  text: `Type **/cost** at the end of a task to see what it used.` } ] },
+    { type: "qref", title: "Quick reference card" },
+    { type: "help", title: "Where to get help" }
+  ]}
+];
+
+/* =====================================================================
+   LOGIC — no need to edit below this line
+   ===================================================================== */
+const PREFIX = "cwlearn.";
+const ICONS = {
+  chat:     '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.8-.9L3 20.5l1.6-4.7A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/>',
+  cowork:   '<path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z"/><path d="M4 12l8 4.5 8-4.5"/><path d="M4 16.5L12 21l8-4.5"/>',
+  eye:      '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  approve:  '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+  question: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4"/><path d="M12 17h.01"/>',
+  pause:    '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+  person:   '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  rules:    '<path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/>',
+  lock:     '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  folder:   '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  copy:     '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  open:     '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
+  check:    '<path d="M20 6 9 17l-5-5"/>',
+  clock:    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  play:     '<path d="M7 4v16l13-8z"/>',
+  arrowR:   '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  arrowL:   '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  home:     '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>',
+  print:    '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  repeat:   '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+  spark:    '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+  medal:    '<circle cx="12" cy="9" r="6"/><path d="M9 14.5 7.5 22l4.5-2.5 4.5 2.5L15 14.5"/><path d="M9.5 9l1.8 1.8L15 7.3"/>',
+  scale:    '<path d="M12 3v18M5 21h14M7 7h10"/><path d="M7 7l-3 6a3 3 0 0 0 6 0zM17 7l-3 6a3 3 0 0 0 6 0z"/>',
+  cost:     '<path d="M4 17l6-6 4 4 6-8"/><path d="M14 7h6v6"/>',
+  help:     '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4"/><path d="M12 17h.01"/>',
+  people:   '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2a5 5 0 0 1 5.5 4.8"/>'
+};
+function icon(name, cls){
+  return '<svg class="' + (cls || "i") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[name] || "") + '</svg>';
+}
+
+/* ---------- Storage (localStorage with in-memory fallback) ---------- */
+const store = (function(){
+  let ls = null; const mem = {};
+  try { ls = window.localStorage; ls.setItem(PREFIX + "_t", "1"); ls.removeItem(PREFIX + "_t"); } catch (e) { ls = null; }
+  return {
+    get(k, d){
+      try { const v = ls ? ls.getItem(PREFIX + k) : mem[k]; return v == null ? d : JSON.parse(v); } catch (e) { return d; }
+    },
+    set(k, v){
+      const s = JSON.stringify(v);
+      if (ls) { try { ls.setItem(PREFIX + k, s); return; } catch (e) {} }
+      mem[k] = s;
+    },
+    clear(){
+      if (ls) {
+        const keys = [];
+        for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.indexOf(PREFIX) === 0) keys.push(k); }
+        keys.forEach(k => ls.removeItem(k));
+      }
+      Object.keys(mem).forEach(k => delete mem[k]);
+    }
+  };
+})();
+
+let S;
+function loadState(){
+  S = {
+    done:     store.get("done", []),
+    visited:  store.get("visited", []),
+    last:     store.get("last", 0),
+    tried:    store.get("tried", []),
+    opened:   store.get("opened", []),
+    role:     store.get("role", null),
+    explainer:store.get("explainerSeen", false),
+    checklist:store.get("checklist", []),
+    firstCowork: store.get("firstCowork", false),
+    compose:  store.get("compose", {})
+  };
+}
+function save(k){
+  const map = { explainer: "explainerSeen" };
+  store.set(map[k] || k, S[k]);
+}
+loadState();
+
+/* In-memory UI state for the interactive pieces */
+const UI = {
+  quiz: { i: 0, score: 0, picked: null, results: [] },
+  builder: { ex: 0, on: { outcome: true, inputs: true, deliverable: true, constraints: true, approval: true } },
+  sorterText: "",
+  libFilter: null,
+  questions: [false, false, false, false],
+  pendingTry: null
+};
+
+/* ---------- Text helpers ---------- */
+function esc(s){
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function help(s){ return String(s).replace(/\{(community|champion|support)\}/g, (m, k) => CONFIG.HELP[k]); }
+function phs(html){ return html.replace(/\[([^\]\n]{1,80})\]/g, '<span class="ph">[$1]</span>'); }
+function md(s){
+  let h = esc(help(s));
+  h = h.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+  return phs(h);
+}
+function plain(s){ return help(s).replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*(.+?)\*/g, "$1"); }
+function roleLabel(id){ const r = ROLES.find(x => x.id === id); return r ? r.label : (id === "any" ? "Any role" : ""); }
+function lessonById(n){ return LESSONS.find(l => l.n === n); }
+
+/* ---------- Progress ---------- */
+function isDone(n){ return S.done.indexOf(n) !== -1; }
+function lessonStatus(n){
+  if (isDone(n)) return "done";
+  if (S.visited.indexOf(n) !== -1) return "progress";
+  return "new";
+}
+function statusTag(n){
+  const st = lessonStatus(n);
+  if (st === "done") return '<span class="tag tag-ok">Done ✓</span>';
+  if (st === "progress") return '<span class="tag tag-prog">In progress</span>';
+  return '<span class="tag">Not started</span>';
+}
+function nextUnfinished(){
+  if (S.done.length >= LESSONS.length) return 0;
+  if (S.last && !isDone(S.last)) return S.last;
+  const start = S.last || 0;
+  for (let k = 1; k <= LESSONS.length; k++) {
+    const n = ((start + k - 1) % LESSONS.length) + 1;
+    if (!isDone(n)) return n;
+  }
+  return 0;
+}
+function markDone(n, quiet){
+  if (isDone(n)) return false;
+  S.done.push(n); S.done.sort((a, b) => a - b); save("done");
+  if (!quiet) toast(esc(MSG.lessonDone.replace("{n}", n)));
+  updateProgressUI();
+  const r = parseRoute(), nav = document.querySelector(".lesson-nav");
+  if (r.name === "lesson" && r.n === n && nav) {
+    const tmp = document.createElement("div"); tmp.innerHTML = lessonNav(n);
+    nav.replaceWith(tmp.firstChild);
+    const kick = document.querySelector(".lesson-head .kicker");
+    if (kick && !kick.querySelector(".tag-ok")) kick.insertAdjacentHTML("beforeend", '<span class="tag tag-ok">Done ✓</span>');
+  }
+  return true;
+}
+function progressLabel(){
+  const t = S.tried.length;
+  return S.done.length + " of " + LESSONS.length + " lessons · " + t + " prompt" + (t === 1 ? "" : "s") + " tried";
+}
+
+/* ---------- Prompt registry (static + live prompts) ---------- */
+const PROMPTS = {};
+function reg(id, mode, text){ PROMPTS[id] = { mode: mode, text: text }; }
+LESSONS.forEach(l => l.blocks.forEach(b => { if (b.type === "try") b.prompts.forEach(p => reg(p.id, p.mode, p.text)); }));
+LIBRARY.forEach(c => reg(c.id, "cowork", c.prompt));
+SCHEDULES.forEach(c => reg(c.id, "cowork", c.prompt));
+reg(SKILL_PROMPT.id, "cowork", SKILL_PROMPT.prompt);
+function promptText(id){
+  if (id === "l4-builder") return builderText();
+  if (id === "l4-own") return composeText();
+  if (id === "l3-own") return UI.sorterText.trim();
+  if (id === "qref") return qrefText();
+  return PROMPTS[id] ? PROMPTS[id].text : "";
+}
+function promptMode(id, fallback){ return PROMPTS[id] ? PROMPTS[id].mode : (fallback || "cowork"); }
+
+/* ---------- Prompt card ---------- */
+function promptCard(o){
+  // o: { id, mode, title, text, tag, back, textHTML, live }
+  const m = o.mode === "chat" ? "chat" : "cowork";
+  const opened = S.opened.indexOf(o.id) !== -1 || S.tried.indexOf(o.id) !== -1;
+  const tried = S.tried.indexOf(o.id) !== -1;
+  const tryLabel = m === "chat" ? "Try in Copilot Chat" : "Try in Cowork";
+  let h = '<article class="pblock m-' + m + '" data-card="' + esc(o.id) + '">';
+  h += '<div class="ptop">' + (o.tag ? o.tag : '<span class="tag tag-' + m + '">' + icon(m) + (m === "chat" ? "Chat" : "Cowork") + '</span>') + '</div>';
+  if (o.title) h += '<h3>' + esc(o.title) + '</h3>';
+  h += '<blockquote class="ptext"' + (o.live ? ' id="' + o.live + '"' : '') + '>' + (o.textHTML != null ? o.textHTML : phs(esc(o.text))) + '</blockquote>';
+  if (o.back) h += '<p class="pback"><b>What you get back:</b> ' + md(o.back) + '</p>';
+  h += '<div class="pactions">';
+  h += '<button type="button" class="btn btn-ghost btn-sm" data-action="copy" data-id="' + esc(o.id) + '" aria-label="Copy prompt' + (o.title ? ": " + esc(o.title) : "") + '">' + icon("copy") + 'Copy</button>';
+  h += '<button type="button" class="btn btn-sm btn-' + m + '" data-action="try" data-mode="' + m + '" data-id="' + esc(o.id) + '">' + icon("open") + tryLabel + '</button>';
+  h += '<button type="button" class="tried" data-action="tried" data-id="' + esc(o.id) + '" aria-pressed="' + tried + '"' + (opened ? '' : ' hidden') + '>' + icon("check") + 'I tried it ✓</button>';
+  h += '</div></article>';
+  return h;
+}
+
+/* =====================================================================
+   RENDERERS
+   ===================================================================== */
+const main = document.getElementById("main");
+
+function renderHome(){
+  const doneN = S.done.length, total = LESSONS.length;
+  const next = nextUnfinished();
+  const started = S.done.length > 0 || S.visited.length > 0;
+  const C = 2 * Math.PI * 46;
+  const off = C * (1 - doneN / total);
+  let h = '<div class="home view anim-in">';
+  h += '<section class="hero" aria-labelledby="page-h">';
+  h += '<div class="mark" aria-hidden="true">' + icon("cowork", "") + '</div>';
+  h += '<h1 id="page-h" tabindex="-1">Copilot Cowork — Learn &amp; Try</h1>';
+  h += '<p class="sub"><em>For AB Volvo pilot participants. Seven short lessons, about 20 minutes. Try everything as you go.</em></p>';
+  h += '</section>';
+  if (doneN === total) {
+    h += '<div class="ready-banner">' + icon("medal") + '<p>' + esc(MSG.allReady) + '</p><a class="btn btn-ghost btn-sm" href="#finish">See your badge</a></div>';
+  }
+  h += '<section class="progress-card" aria-label="Your progress">';
+  h += '<div class="ring" role="img" aria-label="' + esc(progressLabel()) + '"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="stop-a"/><stop offset="1" class="stop-b"/></linearGradient></defs>' +
+       '<circle class="track" cx="50" cy="50" r="46" fill="none" stroke-width="8"/>' +
+       '<circle class="val" cx="50" cy="50" r="46" fill="none" stroke="url(#rg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + off.toFixed(2) + '"' + (doneN === 0 ? ' opacity="0"' : '') + '/></svg>' +
+       '<div class="center" aria-hidden="true"><b>' + doneN + '/' + total + '</b><span>lessons</span></div></div>';
+  h += '<div class="progress-text"><p class="big" id="home-progress">' + esc(progressLabel()) + '</p>';
+  if (next) {
+    const L = lessonById(next);
+    h += '<p class="small">' + (started ? "Up next: Lesson " + next + " · " + esc(L.title) : "Start with Lesson 1 · " + esc(L.title)) + '</p>';
+    h += '<a class="btn btn-primary btn-big" id="continue-btn" href="#lesson-' + next + '">' + (started ? "Continue" : "Start") + ' ' + icon("arrowR") + '</a>';
+  } else {
+    h += '<p class="small">You\'ve finished every lesson. Come back to the practice library any time.</p>';
+    h += '<a class="btn btn-primary btn-big" id="continue-btn" href="#lesson-5">Open the practice library ' + icon("arrowR") + '</a>';
+  }
+  h += '</div></section>';
+
+  h += '<section class="role-box" aria-labelledby="role-h"><h2 id="role-h">What\'s your area?</h2>';
+  h += '<p>Pick one and the examples in lessons 3, 5 and 6 will match your work. You can change it any time.</p>';
+  h += '<div class="chips" role="group" aria-labelledby="role-h">';
+  ROLES.forEach(r => { h += '<button type="button" class="chip" data-action="role" data-role="' + r.id + '" aria-pressed="' + (S.role === r.id) + '">' + esc(r.label) + '</button>'; });
+  h += '</div><p class="role-note" id="role-note">' + (S.role ? esc(roleNote(S.role)) : "") + '</p></section>';
+
+  h += '<section aria-labelledby="lessons-h"><h2 class="section-h" id="lessons-h">The seven lessons</h2><ol class="lesson-grid">';
+  LESSONS.forEach(L => {
+    h += '<li><a class="lcard" href="#lesson-' + L.n + '" aria-label="Lesson ' + L.n + ': ' + esc(L.title) + ', ' + esc(L.minutes) + ', ' + statusWord(L.n) + '">' +
+      '<span class="row"><span class="num ' + (isDone(L.n) ? "done" : lessonStatus(L.n) === "progress" ? "prog" : "") + '">' + (isDone(L.n) ? "✓" : L.n) + '</span>' + statusTag(L.n) + '</span>' +
+      '<h3>' + esc(L.title) + '</h3><span class="row foot-row"><span class="mins">' + icon("clock") + esc(L.minutes) + '</span><span aria-hidden="true">' + icon("arrowR") + '</span></span></a></li>';
+  });
+  h += '</ol></section></div>';
+  main.innerHTML = h;
+}
+function statusWord(n){ const s = lessonStatus(n); return s === "done" ? "done" : s === "progress" ? "in progress" : "not started"; }
+function roleNote(id){ return id === "other" ? MSG.roleOther : MSG.roleSet.replace("{role}", roleLabel(id)); }
+
+function railHTML(cur){
+  let h = '<nav class="rail" id="rail" aria-label="Lessons">';
+  h += '<a class="rail-home" href="#home">' + icon("home") + 'Home</a>';
+  h += '<div class="rail-prog"><div class="bar" aria-hidden="true"><span id="rail-bar" style="inline-size:' + Math.round(100 * S.done.length / LESSONS.length) + '%"></span></div><div class="lbl" id="rail-lbl">' + esc(progressLabel()) + '</div></div>';
+  h += '<ol>';
+  LESSONS.forEach(L => {
+    const st = lessonStatus(L.n);
+    h += '<li><a class="rail-link" href="#lesson-' + L.n + '"' + (L.n === cur ? ' aria-current="page"' : '') + ' data-rail="' + L.n + '">' +
+      '<span class="num ' + (st === "done" ? "done" : st === "progress" ? "prog" : "") + '" aria-hidden="true">' + (st === "done" ? "✓" : L.n) + '</span>' +
+      '<span>' + esc(L.title) + '<span class="sr-only"> — ' + statusWord(L.n) + '</span></span></a></li>';
+  });
+  h += '</ol>';
+  h += '<div class="rail-role"><label for="role-select">Your area</label><select id="role-select" data-action="role-select"><option value="">Not chosen (general examples)</option>';
+  ROLES.forEach(r => { h += '<option value="' + r.id + '"' + (S.role === r.id ? " selected" : "") + '>' + esc(r.label) + '</option>'; });
+  h += '</select></div></nav>';
+  return h;
+}
+
+function renderLesson(n){
+  const L = lessonById(n);
+  if (S.visited.indexOf(n) === -1) { S.visited.push(n); save("visited"); }
+  S.last = n; save("last");
+  const h = '<div class="shell" id="shell">' + railHTML(n) + '<div class="content"><article class="view anim-in" id="lesson-view" aria-labelledby="page-h">' + renderLessonBody(n, L) + '</article></div></div>';
+  main.innerHTML = h;
+  afterLessonRender(n);
+}
+
+function lessonNav(n){
+  const prev = n > 1 ? '#lesson-' + (n - 1) : '#home';
+  let h = '<nav class="lesson-nav" aria-label="Lesson navigation"><a class="btn btn-ghost" href="' + prev + '">' + icon("arrowL") + (n > 1 ? "Back" : "Home") + '</a><div class="right">';
+  if (isDone(n)) {
+    h += '<span class="done-note">' + icon("check") + 'Completed</span>';
+    if (n < LESSONS.length) h += '<a class="btn btn-primary" href="#lesson-' + (n + 1) + '">Next lesson ' + icon("arrowR") + '</a>';
+    else h += '<a class="btn btn-primary" href="' + (S.done.length === LESSONS.length ? "#finish" : "#home") + '">' + (S.done.length === LESSONS.length ? "See your badge" : "Back to home") + ' ' + icon("arrowR") + '</a>';
+  } else {
+    if (n < LESSONS.length) h += '<a class="btn-link" href="#lesson-' + (n + 1) + '">Skip to next lesson</a>';
+    h += '<button type="button" class="btn btn-primary" data-action="complete" data-n="' + n + '">' + (n < LESSONS.length ? "Mark lesson complete → Next lesson" : "Mark lesson complete → Finish") + '</button>';
+  }
+  return h + '</div></nav>';
+}
+
+function blockHead(b){ return b.title ? '<h2>' + esc(b.title) + '</h2>' + (b.lead ? '<p class="lead">' + md(b.lead) + '</p>' : '') : ''; }
+
+function renderBlock(b, n, i){
+  const id = "b" + n + "-" + i;
+  switch (b.type) {
+    case "compare":
+      return '<section class="blk" aria-labelledby="' + id + '"><h2 id="' + id + '">' + esc(b.title) + '</h2><div class="compare">' +
+        ['chat', 'cowork'].map(m => '<div class="card mode-card m-' + m + '"><span class="tag tag-' + m + '">' + icon(m) + (m === "chat" ? "Chat" : "Cowork") + '</span><h3>' + esc(b[m].title) + '</h3><p>' + md(b[m].body) + '</p></div>').join("") +
+        '</div><p class="kick">' + md(b.kicker) + '</p></section>';
+    case "steps":
+      return '<section class="blk"><h2>' + esc(b.title) + '</h2><ol class="steps">' + b.items.map(t => '<li>' + md(t) + '</li>').join("") + '</ol></section>';
+    case "text": {
+      let inner = (b.statement ? '<p class="statement">' + md(b.statement) + '</p>' : '') + b.paras.map(p => '<p>' + md(p) + '</p>').join("");
+      return '<section class="blk">' + (b.title ? '<h2>' + esc(b.title) + '</h2>' : '') + (b.card ? '<div class="card">' + inner + '</div>' : inner) + '</section>';
+    }
+    case "points":
+      return '<section class="blk"' + (b.title ? '' : ' aria-label="How you stay in control"') + '>' + blockHead(b) + '<div class="points">' + b.items.map(p =>
+        '<div class="card point"><span class="ico" aria-hidden="true">' + icon(p.icon, "") + '</span><div><h3>' + esc(p.title) + '</h3><p>' + md(p.body) + '</p></div></div>').join("") + '</div></section>';
+    case "tiles":
+      return '<section class="blk">' + blockHead(b) + '<div class="tiles">' + b.items.map(t =>
+        '<div class="tile"><span class="ico" aria-hidden="true">' + icon(t.icon, "") + '</span><h3>' + esc(t.title) + '</h3>' + (t.body ? '<p>' + md(t.body) + '</p>' : '') + '</div>').join("") + '</div></section>';
+    case "flips":
+      return '<section class="blk">' + blockHead(b) + '<div class="flips">' + b.items.map((f, k) => flipCard(f, b.variant, id + "-" + k)).join("") + '</div></section>';
+    case "try": {
+      let h = '<section class="blk try-zone" aria-labelledby="' + id + '"><div class="try-head"><span class="ico" aria-hidden="true">' + icon("play", "") + '</span><h2 id="' + id + '">' + esc(b.title) + '</h2></div>';
+      h += '<div class="prompts' + (b.layout === "pair" ? " pair" : "") + '">' + b.prompts.map(p => promptCard(p)).join("") + '</div>';
+      if (b.caption) h += '<p class="caption">' + md(b.caption) + '</p>';
+      return h + '</section>';
+    }
+    case "rule":
+      return '<section class="blk"><h2>' + esc(b.title) + '</h2><p class="rule"><span class="c1">' + esc(b.chat) + '</span> <span class="c2">' + esc(b.cowork) + '</span></p></section>';
+    case "verbs":
+      return '<section class="blk"><h2>' + esc(b.title) + '</h2><div class="verbs">' + ['chat', 'cowork'].map(m =>
+        '<div class="card m-' + m + '"><span class="tag tag-' + m + '">' + icon(m) + (m === "chat" ? "Chat" : "Cowork") + '</span><div class="vlist">' +
+        b[m].map(v => '<span class="v">' + esc(v) + '</span>').join("") + '<span class="arrow">→ ' + (m === "chat" ? "Chat" : "Cowork") + '</span></div></div>').join("") + '</div></section>';
+    case "questions":
+      return '<section class="blk">' + blockHead(b) + '<ul class="qlist">' + b.items.map((q, k) =>
+        '<li><label class="check' + (UI.questions[k] ? " on" : "") + '"><input type="checkbox" data-action="question" data-k="' + k + '"' + (UI.questions[k] ? " checked" : "") + '><span>' + md(q) + '</span></label></li>').join("") +
+        '</ul><p class="qresult" id="qresult" aria-live="polite">' + questionsResult() + '</p><p>' + md(b.rule) + '</p></section>';
+    case "tells":
+      return '<section class="blk"><h2>' + esc(b.title) + '</h2><div class="card"><ul class="tells">' + b.items.map(t =>
+        '<li><q>' + esc(t.say.replace(/^"|"$/g, "")) + '</q><span aria-hidden="true">→</span><span class="tag tag-' + t.mode + '">' + icon(t.mode) + (t.mode === "chat" ? "Chat" : "Cowork") + '</span></li>').join("") +
+        '</ul></div><p class="kick">' + md(b.kicker) + '</p></section>';
+    case "quiz":
+      return '<section class="blk" aria-labelledby="' + id + '"><h2 id="' + id + '">' + esc(b.title) + '</h2>' + (b.lead ? '<p class="lead">' + md(b.lead) + '</p>' : '') + '<div class="card quiz" id="quiz"></div><div class="sr-only" id="quiz-live" aria-live="polite"></div></section>';
+    case "sorter":
+      return sorterHTML(b, id);
+    case "roleExample":
+      return roleExampleHTML(b, id);
+    case "ingredients":
+      return '<section class="blk"><h2>' + esc(b.title) + '</h2><ul class="ingredients">' + INGREDIENTS.map(g =>
+        '<li class="ing-' + g.key + '"><b>' + esc(g.name) + '</b><span>' + esc(g.hint) + '</span></li>').join("") + '</ul></section>';
+    case "builder":
+      return builderHTML(b, id);
+    case "table":
+      return '<section class="blk"><h2 id="' + id + '">' + esc(b.title) + '</h2><table class="ws" aria-labelledby="' + id + '"><thead><tr><th scope="col">Part</th><th scope="col">Weak</th><th scope="col">Strong</th></tr></thead><tbody>' +
+        WEAK_STRONG.map(r => '<tr><th scope="row">' + esc(r.part) + '</th><td class="weak" data-label="Weak">' + esc(r.weak) + '</td><td class="strong" data-label="Strong">' + esc(r.strong) + '</td></tr>').join("") +
+        '</tbody></table><p class="kick">' + md(b.kicker) + '</p></section>';
+    case "compose":
+      return composeHTML(b, id);
+    case "library":
+      return libraryHTML();
+    case "habit":
+      return '<section class="blk"><h2>' + esc(b.title) + '</h2><div class="habit-flow">' + b.steps.map((s, k) => (k ? '<span class="arr" aria-hidden="true">→</span>' : '') + '<span class="step">' + esc(s) + '</span>').join("") + '</div></section>';
+    case "repeat":
+      return repeatHTML(b, id);
+    case "checklist":
+      return '<section class="blk">' + blockHead(b) + checklistHTML() + '</section>';
+    case "habits":
+      return '<section class="blk"><h2>' + esc(b.title) + '</h2><ul class="habits">' + b.items.map(x =>
+        '<li class="card"><span class="ico" aria-hidden="true">' + icon(x.icon, "") + '</span><span>' + md(x.text).replace(/\/cost/, "<code>/cost</code>") + '</span></li>').join("") + '</ul></section>';
+    case "qref":
+      return qrefHTML(b);
+    case "help":
+      return '<section class="blk"><h2>' + esc(b.title) + '</h2><div class="help-rows">' + [["community", "Community", "people"], ["champion", "Champion", "person"], ["support", "Support", "help"]].map(r =>
+        '<div class="help-row"><span class="ico" aria-hidden="true">' + icon(r[2], "") + '</span><span class="k">' + r[1] + '</span><span>' + phs(esc(CONFIG.HELP[r[0]])) + '</span></div>').join("") + '</div></section>';
+  }
+  return "";
+}
+
+function flipCard(f, variant, id){
+  const isMyth = variant === "myth";
+  return '<button type="button" class="flip ' + (variant || "") + '" data-action="flip" aria-pressed="false" id="' + id + '">' +
+    '<span class="flip-inner">' +
+      '<span class="flip-face flip-front"><span class="ft">' + (isMyth ? "Myth" : "Mistake") + '</span><span class="fx">' + esc(f.front) + '</span>' + (f.sub ? '<span class="fs">' + esc(f.sub) + '</span>' : '') + '<span class="aff">' + icon("repeat") + (isMyth ? "Flip for the fact" : "Flip for the fix") + '</span></span>' +
+      '<span class="flip-face flip-back" aria-hidden="true"><span class="ft">' + (isMyth ? "Fact" : "The fix") + '</span><span class="fx">' + esc(f.back) + '</span><span class="aff">' + icon("repeat") + 'Flip back</span></span>' +
+    '</span></button>';
+}
+
+/* ---------- Lesson 3: four quick questions ---------- */
+function questionsResult(){
+  const yes = UI.questions.filter(Boolean).length;
+  if (!yes) return "Tick the ones that are true for your task.";
+  if (yes >= 3) return yes + " yes — that's a Cowork task.";
+  return yes + " yes — that's a Chat task.";
+}
+
+/* ---------- Lesson 3: quiz ---------- */
+function renderQuiz(){
+  const el = document.getElementById("quiz"); if (!el) return;
+  const q = UI.quiz, total = QUIZ.length;
+  let dots = '<div class="quiz-dots" aria-hidden="true">' + QUIZ.map((x, k) => '<span class="' + (q.results[k] === true ? "r" : q.results[k] === false ? "w" : k === q.i ? "c" : "") + '"></span>').join("") + '</div>';
+  if (q.i >= total) {
+    const msg = QUIZ_SCORE.find(r => q.score >= r.min).text;
+    el.innerHTML = dots + '<div class="quiz-score"><p class="kicker" style="justify-content:center">Your score</p><p class="big" id="quiz-score">' + q.score + ' of ' + total + ' — ' + esc(msg) + '</p>' +
+      '<button type="button" class="btn btn-ghost" data-action="quiz-restart">' + icon("repeat") + 'Try again</button></div>';
+    return;
+  }
+  const item = QUIZ[q.i];
+  let h = dots + '<div class="quiz-top"><span>Task ' + (q.i + 1) + ' of ' + total + '</span><span>Score ' + q.score + '</span></div>';
+  h += '<p class="quiz-task" id="quiz-task">“' + esc(item.task) + '”</p>';
+  h += '<div class="quiz-btns" role="group" aria-label="Your answer">' + ['chat', 'cowork'].map(m =>
+    '<button type="button" class="qa m-' + m + (q.picked === m ? " picked" : "") + '" data-action="quiz-answer" data-v="' + m + '"' + (q.picked ? " disabled" : "") + '>' + icon(m) + (m === "chat" ? "Chat" : "Cowork") + '</button>').join("") + '</div>';
+  if (q.picked) {
+    const right = q.picked === item.answer;
+    h += '<div class="quiz-fb ' + (right ? "ok" : "no") + '" id="quiz-fb">' + (right ? "✓ Right — " : "Not quite — it's ") + esc(item.verdict) + ':<span class="why">' + esc(item.why.charAt(0).toUpperCase() + item.why.slice(1)) + '</span></div>';
+    h += '<div class="quiz-foot"><button type="button" class="btn btn-primary btn-sm" data-action="quiz-next" id="quiz-next">' + (q.i + 1 < total ? "Next task" : "See my score") + ' ' + icon("arrowR") + '</button></div>';
+  }
+  el.innerHTML = h;
+}
+function announce(id, text){ const el = document.getElementById(id); if (el) { el.textContent = ""; setTimeout(() => { el.textContent = text; }, 30); } }
+
+/* ---------- Lesson 3: sorter ---------- */
+function sorterHTML(b, id){
+  let h = '<section class="blk sorter" aria-labelledby="' + id + '"><h2 id="' + id + '">' + esc(b.title) + '</h2>';
+  h += '<div class="card"><label for="sorter-input">Describe a task from your week…</label>';
+  h += '<textarea id="sorter-input" data-action="sorter-input" placeholder="e.g. Prepare the monthly report and send it to my team" rows="3">' + esc(UI.sorterText) + '</textarea>';
+  h += '<div class="ex-row"><p class="lbl">Try an example:</p><div class="chips">' + SORTER.examples.map((e, k) => '<button type="button" class="chip" data-action="sorter-example" data-k="' + k + '">' + esc(e.length > 64 ? e.slice(0, 61).replace(/\s+\S*$/, "") + "…" : e) + '</button>').join("") + '</div></div>';
+  h += '<div class="go"><button type="button" class="btn btn-primary" data-action="sorter-check">Check</button><span class="guide-note">' + esc(SORTER.disclaimer) + '</span></div>';
+  h += '<div class="verdict" id="sorter-result" aria-live="polite"></div></div></section>';
+  return h;
+}
+function wordsRe(list){ return new RegExp("\\b(" + list.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+")).join("|") + ")\\b", "gi"); }
+function analyseTask(text){
+  const t = String(text || "");
+  const hits = []; // {start, end, kind, word}
+  let cw = 0, ch = 0;
+  const add = (re, kind, weight, onlyFirst) => {
+    let m, got = 0; re.lastIndex = 0;
+    while ((m = re.exec(t))) { hits.push({ start: m.index, end: m.index + m[0].length, kind: kind, word: m[0] }); got++; if (onlyFirst) break; }
+    if (got) { if (kind === "cowork") cw += weight * (onlyFirst ? 1 : Math.min(got, 2)); else ch += weight * (onlyFirst ? 1 : Math.min(got, 2)); }
+    return got;
+  };
+  const andCount = (t.match(/\band\b/gi) || []).length;
+  const commaCount = (t.match(/,/g) || []).length;
+  // Cowork signals
+  add(wordsRe(SORTER.coworkVerbs), "cowork", 2);
+  add(wordsRe(SORTER.schedule), "cowork", 2, true);
+  add(wordsRe(SORTER.aggregation), "cowork", 2);
+  add(new RegExp(SORTER.lastPeriod.source, "gi"), "cowork", 2, true);
+  add(wordsRe(SORTER.deliverables), "cowork", 1);
+  if (andCount >= 1) add(wordsRe(SORTER.verbsNeedAnd), "cowork", 2);
+  else add(wordsRe(SORTER.verbsNeedAnd), "chat", 1);
+  if (andCount + commaCount >= SORTER.minAnds && andCount >= 1) add(/\band\b/gi, "cowork", 1);
+  // Chat signals
+  const opener = new RegExp("^\\s*(" + SORTER.chatOpeners.join("|") + ")\\b", "i").exec(t);
+  if (opener) { hits.push({ start: t.indexOf(opener[1]), end: t.indexOf(opener[1]) + opener[1].length, kind: "chat", word: opener[1] }); ch += 2; }
+  add(wordsRe(SORTER.chatPhrases), "chat", 2);
+  add(wordsRe(SORTER.chatVerbs), "chat", 2);
+  const words = t.trim().split(/\s+/).filter(Boolean).length;
+  const sentences = t.split(/[.!?]+\s/).filter(s => s.trim()).length;
+  const short = words > 0 && words <= SORTER.shortWords && sentences <= 1;
+  if (short) ch += 1;
+  if (/\?\s*$/.test(t)) ch += 1;
+  let verdict = "either";
+  if (cw - ch >= SORTER.margin) verdict = "cowork";
+  else if (ch - cw >= SORTER.margin) verdict = "chat";
+  // de-duplicate overlapping hits (keep the earliest, longest)
+  hits.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+  const clean = []; let lastEnd = -1;
+  hits.forEach(hh => { if (hh.start >= lastEnd) { clean.push(hh); lastEnd = hh.end; } });
+  return { verdict: verdict, cowork: cw, chat: ch, hits: clean, short: short };
+}
+function highlightTask(text, hits){
+  let out = "", pos = 0;
+  hits.forEach(hh => { out += esc(text.slice(pos, hh.start)) + '<mark class="hl-' + hh.kind + '">' + esc(text.slice(hh.start, hh.end)) + '</mark>'; pos = hh.end; });
+  return out + esc(text.slice(pos));
+}
+function renderSorterResult(){
+  const el = document.getElementById("sorter-result"); if (!el) return;
+  const text = UI.sorterText.trim();
+  if (!text) { el.innerHTML = '<p class="guide-note">' + esc(MSG.emptyPrompt) + '</p>'; return; }
+  const r = analyseTask(text);
+  const label = r.verdict === "chat" ? "Chat" : r.verdict === "cowork" ? "Cowork" : SORTER.either;
+  const m = r.verdict === "either" ? "either" : r.verdict;
+  let h = '<span class="vlabel">Verdict</span><span class="vbadge m-' + m + '" id="sorter-verdict" data-verdict="' + r.verdict + '">' + (r.verdict === "either" ? icon("scale") : icon(m)) + esc(label) + '</span>';
+  h += '<div class="echo" id="sorter-echo">' + highlightTask(text, r.hits) + '</div>';
+  const cl = r.hits.map(x => '<span class="tag tag-' + x.kind + '">' + esc(x.word.toLowerCase()) + ' → ' + (x.kind === "chat" ? "Chat" : "Cowork") + '</span>');
+  if (r.short) cl.push('<span class="tag tag-chat">one short sentence → Chat</span>');
+  h += cl.length ? '<p class="guide-note">What tipped it:</p><div class="clues">' + cl.join("") + '</div>' : '<p class="guide-note">No strong clues either way.</p>';
+  if (r.verdict === "either") h += '<p>' + md(SORTER.eitherHelp) + '</p>';
+  h += '<div class="pactions">';
+  if (r.verdict !== "cowork") h += '<button type="button" class="btn btn-sm btn-chat" data-action="try" data-mode="chat" data-id="l3-own">' + icon("open") + 'Try in Chat</button>';
+  if (r.verdict !== "chat") h += '<button type="button" class="btn btn-sm btn-cowork" data-action="try" data-mode="cowork" data-id="l3-own">' + icon("open") + 'Try in Cowork</button>';
+  h += '</div>';
+  el.innerHTML = h;
+}
+
+/* ---------- Lesson 3: role example ---------- */
+function roleExampleCard(){
+  const role = S.role && S.role !== "other" ? S.role : "any";
+  return LIBRARY.find(c => c.role === role) || LIBRARY.find(c => c.role === "any");
+}
+function roleExampleHTML(b, id){
+  const c = roleExampleCard();
+  const r = analyseTask(c.prompt);
+  let h = '<section class="blk try-zone" aria-labelledby="' + id + '"><div class="try-head"><span class="ico" aria-hidden="true">' + icon("play", "") + '</span><h2 id="' + id + '">' + esc(b.title) + '</h2></div>';
+  if (b.lead) h += '<p class="lead">' + md(b.lead) + '</p>';
+  h += '<div id="role-example" data-example="' + c.id + '">' + promptCard({ id: c.id, mode: "cowork", title: c.title, text: c.prompt, back: c.back,
+    tag: '<span class="tag tag-cowork">' + icon("cowork") + 'Cowork</span><span class="tag">' + esc(roleLabel(c.role)) + '</span>',
+    textHTML: phs(highlightTask(c.prompt, r.hits.filter(x => x.kind === "cowork"))) }) + '</div>';
+  if (!S.role) h += '<p class="caption">Choose your area on the <a href="#home">home page</a> to see an example from your own work.</p>';
+  return h + '</section>';
+}
+
+/* ---------- Lesson 4: brief builder ---------- */
+const ING_KEYS = INGREDIENTS.map(g => g.key);
+function builderText(){
+  const ex = BRIEF_EXAMPLES[UI.builder.ex], on = UI.builder.on;
+  const parts = [on.outcome ? ex.parts.outcome : ex.bare];
+  ING_KEYS.slice(1).forEach(k => { if (on[k]) parts.push(ex.parts[k]); });
+  return parts.join(" ");
+}
+function builderHTML(b, id){
+  let h = '<section class="blk" aria-labelledby="' + id + '"><h2 id="' + id + '">' + esc(b.title) + '</h2>' + (b.lead ? '<p class="lead">' + md(b.lead) + '</p>' : '');
+  h += '<div class="card" id="builder"><div class="seg" role="group" aria-label="Choose an example">' + BRIEF_EXAMPLES.map((e, k) =>
+    '<button type="button" class="chip" data-action="builder-ex" data-k="' + k + '" aria-pressed="' + (UI.builder.ex === k) + '">' + esc(e.label) + '</button>').join("") + '</div>';
+  h += '<div id="builder-body"></div></div></section>';
+  return h;
+}
+function renderBuilder(){
+  const el = document.getElementById("builder-body"); if (!el) return;
+  const ex = BRIEF_EXAMPLES[UI.builder.ex], on = UI.builder.on;
+  const count = ING_KEYS.filter(k => on[k]).length;
+  let h = '<div class="switches">' + INGREDIENTS.map(g =>
+    '<button type="button" role="switch" class="sw ing-' + g.key + '" data-action="builder-toggle" data-k="' + g.key + '" aria-checked="' + on[g.key] + '"><span class="track" aria-hidden="true"></span><span class="nm">' + esc(g.name) + '</span><span class="tx">' + phs(esc(ex.parts[g.key])) + '</span></button>').join("") + '</div>';
+  h += '<div class="bulk"><button type="button" class="btn btn-ghost btn-sm" data-action="builder-all" data-v="1">All on</button><button type="button" class="btn btn-ghost btn-sm" data-action="builder-all" data-v="0">All off</button></div>';
+  h += '<div class="meter"><span class="segs" aria-hidden="true">' + ING_KEYS.map((k, j) => '<span class="' + (j < count ? "on" : "") + '"></span>').join("") + '</span><span id="builder-meter">' + count + ' of 5 ingredients</span></div>';
+  let txt = '<span class="' + (on.outcome ? "p-outcome" : "") + '">' + phs(esc(on.outcome ? ex.parts.outcome : ex.bare)) + '</span>';
+  ING_KEYS.slice(1).forEach(k => { if (on[k]) txt += ' <span class="p-' + k + '">' + phs(esc(ex.parts[k])) + '</span>'; });
+  h += promptCard({ id: "l4-builder", mode: "cowork", title: "Your assembled prompt", textHTML: txt, live: "builder-out" });
+  el.innerHTML = h;
+  el.querySelector(".ptext").classList.add("assembled");
+}
+
+/* ---------- Lesson 4: write your own ---------- */
+function finishSentence(s){ s = s.trim(); if (!s) return ""; return /[.!?:;"”')\]]$/.test(s) ? s : s + "."; }
+function composeText(){ return ING_KEYS.map(k => finishSentence(S.compose[k] || "")).filter(Boolean).join(" "); }
+function composeHTML(b, id){
+  let h = '<section class="blk try-zone compose" aria-labelledby="' + id + '"><div class="try-head"><span class="ico" aria-hidden="true">' + icon("play", "") + '</span><h2 id="' + id + '">' + esc(b.title) + '</h2></div>';
+  if (b.lead) h += '<p class="lead">' + md(b.lead) + '</p>';
+  h += '<div class="fields">' + INGREDIENTS.map(g =>
+    '<div><label for="cf-' + g.key + '">' + esc(g.name) + ' <span class="hint">' + esc(g.hint) + '</span></label>' +
+    '<textarea id="cf-' + g.key + '" rows="2" data-action="compose" data-k="' + g.key + '" placeholder="' + esc(g.placeholder) + '">' + esc(S.compose[g.key] || "") + '</textarea></div>').join("") + '</div>';
+  h += '<div id="compose-out"></div></section>';
+  return h;
+}
+function renderCompose(){
+  const el = document.getElementById("compose-out"); if (!el) return;
+  const t = composeText();
+  if (!el.firstChild) {
+    el.innerHTML = promptCard({ id: "l4-own", mode: "cowork", title: "Your prompt", textHTML: "", live: "compose-text" });
+  }
+  const box = document.getElementById("compose-text");
+  box.innerHTML = t ? phs(esc(t)) : '<span class="empty-prev">Start typing above — your prompt appears here.</span>';
+  box.classList.toggle("empty", !t);
+  el.querySelectorAll('[data-action="copy"],[data-action="try"]').forEach(btn => { btn.disabled = !t; });
+}
+
+/* ---------- Lesson 5: library ---------- */
+function libFilterDefault(){ if (!S.role) return "all"; if (S.role === "other") return "any"; return S.role; }
+function libraryHTML(){
+  if (UI.libFilter == null) UI.libFilter = libFilterDefault();
+  let h = '<section class="blk"><p class="lead">' + md(LIBRARY_INTRO) + '</p>';
+  h += '<p class="callout tip">' + icon("spark") + ' ' + md(LIBRARY_TIP) + '</p>';
+  const roles = ["all"].concat(ROLES.filter(r => LIBRARY.some(c => c.role === r.id)).map(r => r.id)).concat(["any"]);
+  h += '<h2 class="sr-only">Filter by role</h2><div class="chips" role="group" aria-label="Filter by role" style="margin-block-start:16px">' + roles.map(r =>
+    '<button type="button" class="chip" data-action="lib-filter" data-role="' + r + '" aria-pressed="' + (UI.libFilter === r) + '">' + (r === "all" ? "All" : esc(roleLabel(r))) + '</button>').join("") + '</div>';
+  h += '<p class="lib-count" id="lib-count" aria-live="polite"></p><div class="lib-grid" id="lib-grid"></div></section>';
+  return h;
+}
+function renderLibrary(){
+  const grid = document.getElementById("lib-grid"); if (!grid) return;
+  const f = UI.libFilter;
+  let cards = LIBRARY.filter(c => f === "all" || c.role === f || c.role === "any");
+  cards.sort((a, b) => (a.role === "any") - (b.role === "any"));
+  grid.innerHTML = cards.map(c => promptCard({ id: c.id, mode: "cowork", title: c.title, text: c.prompt, back: c.back,
+    tag: '<span class="tag">' + esc(roleLabel(c.role)) + '</span>' })).join("");
+  document.getElementById("lib-count").textContent = "Showing " + cards.length + " of " + LIBRARY.length + " prompts" + (f === "all" ? "" : " · " + roleLabel(f) + (f !== "any" ? " + Any role" : ""));
+  document.querySelectorAll('[data-action="lib-filter"]').forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-role") === f)));
+}
+
+/* ---------- Lesson 6: repeat ---------- */
+function repeatHTML(b, id){
+  const role = S.role && SCHEDULES.some(s => s.role === S.role) ? S.role : "any";
+  const mine = SCHEDULES.find(s => s.role === role);
+  const others = SCHEDULES.filter(s => s !== mine);
+  let h = '<section class="blk try-zone" aria-labelledby="' + id + '"><div class="try-head"><span class="ico" aria-hidden="true">' + icon("play", "") + '</span><h2 id="' + id + '">' + esc(b.title) + '</h2></div>';
+  if (b.lead) h += '<p class="lead">' + md(b.lead) + '</p>';
+  h += '<div class="prompts" id="repeat-mine" data-example="' + mine.id + '">' + promptCard({ id: mine.id, mode: "cowork", title: "Scheduled · " + mine.label, text: mine.prompt,
+    tag: '<span class="tag tag-cowork">' + icon("repeat") + 'Cowork on a schedule</span>' }) + '</div>';
+  h += '<details class="more"><summary>More scheduled examples</summary><div class="inner">' + others.map(s => promptCard({ id: s.id, mode: "cowork", title: "Scheduled · " + s.label, text: s.prompt,
+    tag: '<span class="tag tag-cowork">' + icon("repeat") + 'Cowork on a schedule</span>' })).join("") + '</div></details>';
+  h += '<h3 style="margin-block:22px 10px; font-size:1.08rem">Then save your method</h3><p class="lead" style="color:var(--muted)">Use this in the same Cowork conversation, after a task that worked.</p>';
+  h += promptCard({ id: SKILL_PROMPT.id, mode: "cowork", title: "Follow-up: save it as a skill", text: SKILL_PROMPT.prompt });
+  return h + '</section>';
+}
+
+/* ---------- Lesson 7 ---------- */
+function checklistHTML(){
+  const done = CHECKLIST.filter((x, k) => S.checklist.indexOf(k) !== -1).length;
+  return '<ol class="checklist">' + CHECKLIST.map((c, k) => {
+    const on = S.checklist.indexOf(k) !== -1;
+    return '<li><label class="check' + (on ? " on" : "") + '"><input type="checkbox" data-action="checklist" data-k="' + k + '"' + (on ? " checked" : "") + '><span><b>' + (k + 1) + '.</b>' + md(c) + '</span></label></li>';
+  }).join("") + '</ol><div class="cl-meta"><span class="cl-count" aria-live="polite">' + done + ' of ' + CHECKLIST.length + ' done</span>' +
+  '<button type="button" class="btn btn-cowork btn-sm" data-action="open-cowork">' + icon("open") + 'Open Cowork</button></div>';
+}
+function qrefText(){
+  return "COPILOT COWORK — QUICK REFERENCE\n" + QREF.map(r => r[0] + " — " + plain(r[1])).join("\n");
+}
+function qrefHTML(b){
+  return '<section class="blk"><div class="card qref" id="qref"><h2>' + icon("spark") + esc(b.title) + '</h2><dl>' +
+    QREF.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + md(r[1]) + '</dd>').join("") + '</dl>' +
+    '<div class="qa-row"><button type="button" class="btn btn-ghost btn-sm" data-action="copy" data-id="qref">' + icon("copy") + 'Copy all</button>' +
+    '<button type="button" class="btn btn-ghost btn-sm" data-action="print-qref">' + icon("print") + 'Print</button></div></div></section>';
+}
+
+/* ---------- Finish ---------- */
+function renderFinish(){
+  if (S.done.length < LESSONS.length) { location.replace("#home"); return; }
+  let h = '<div class="home view anim-in"><section class="badge-card" aria-labelledby="page-h"><div class="medal" aria-hidden="true">' + icon("medal", "") + '</div>' +
+    '<h1 id="page-h" tabindex="-1">You\'re Cowork-ready</h1><p>All seven lessons done · ' + S.tried.length + ' prompt' + (S.tried.length === 1 ? '' : 's') + ' tried. Now make it real this week.</p>' +
+    '<a class="btn btn-ghost btn-sm" href="#lesson-7">Quick reference card</a> <a class="btn btn-ghost btn-sm" href="#lesson-5">Practice library</a></section>';
+  h += '<section class="blk" style="max-inline-size:var(--measure); margin-inline:auto"><h2 style="font-size:1.32rem; margin-block-end:12px">Your first week</h2>' + checklistHTML() + '</section></div>';
+  main.innerHTML = h;
+}
+
+/* =====================================================================
+   ROUTER
+   ===================================================================== */
+function parseRoute(){
+  const h = (location.hash || "").replace(/^#/, "");
+  const m = /^lesson-(\d+)$/.exec(h);
+  if (m && lessonById(+m[1])) return { name: "lesson", n: +m[1] };
+  if (h === "finish") return { name: "finish" };
+  return { name: "home" };
+}
+let firstRender = true;
+function render(){
+  const r = parseRoute();
+  closeMenu();
+  document.body.setAttribute("data-route", r.name);
+  const menuBtn = document.getElementById("menu-btn");
+  menuBtn.hidden = r.name !== "lesson";
+  if (r.name === "lesson") { UI.libFilter = null; renderLesson(r.n); }
+  else if (r.name === "finish") renderFinish();
+  else renderHome();
+  document.title = (r.name === "lesson" ? "Lesson " + r.n + ": " + lessonById(r.n).title + " · " : "") + "Copilot Cowork — Learn & Try";
+  updateProgressUI();
+  if (!firstRender) {
+    try { window.scrollTo(0, 0); } catch (e) {}
+    const h1 = document.getElementById("page-h");
+    if (h1) try { h1.focus({ preventScroll: true }); } catch (e) { h1.focus(); }
+  }
+  firstRender = false;
+}
+function afterLessonRender(n){
+  if (document.getElementById("quiz")) renderQuiz();
+  if (document.getElementById("builder-body")) renderBuilder();
+  if (document.getElementById("compose-out")) renderCompose();
+  if (document.getElementById("lib-grid")) renderLibrary();
+}
+function updateProgressUI(){
+  const lbl = progressLabel();
+  const top = document.getElementById("top-progress"); if (top) top.textContent = S.done.length + "/" + LESSONS.length + " lessons";
+  const rl = document.getElementById("rail-lbl"); if (rl) rl.textContent = lbl;
+  const rb = document.getElementById("rail-bar"); if (rb) rb.style.inlineSize = Math.round(100 * S.done.length / LESSONS.length) + "%";
+  const hp = document.getElementById("home-progress"); if (hp) hp.textContent = lbl;
+  const ml = document.getElementById("menu-label"); if (ml) ml.textContent = "Lessons · " + S.done.length + "/" + LESSONS.length;
+  document.querySelectorAll("[data-rail]").forEach(a => {
+    const n = +a.getAttribute("data-rail"), st = lessonStatus(n), num = a.querySelector(".num");
+    num.className = "num " + (st === "done" ? "done" : st === "progress" ? "prog" : "");
+    num.textContent = st === "done" ? "✓" : n;
+    const sr = a.querySelector(".sr-only"); if (sr) sr.textContent = " — " + statusWord(n);
+  });
+}
+function closeMenu(){
+  const sh = document.getElementById("shell"); if (sh) sh.classList.remove("menu-open");
+  const b = document.getElementById("menu-btn"); if (b) b.setAttribute("aria-expanded", "false");
+}
+
+/* =====================================================================
+   COPY / TRY
+   ===================================================================== */
+function execCopy(text){
+  const active = document.activeElement;
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.setAttribute("readonly", ""); ta.setAttribute("aria-hidden", "true");
+  ta.style.position = "fixed"; ta.style.insetBlockStart = "0"; ta.style.opacity = "0"; ta.style.pointerEvents = "none";
+  document.body.appendChild(ta);
+  ta.select(); try { ta.setSelectionRange(0, text.length); } catch (e) {}
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  if (active && active.focus) try { active.focus({ preventScroll: true }); } catch (e) {}
+  return ok;
+}
+/* Async Clipboard API with execCommand fallback. For "Try" we copy synchronously first,
+   because the new Copilot tab takes focus and the async API needs a focused page. */
+function copyText(text, syncFirst){
+  if (syncFirst && execCopy(text)) return Promise.resolve(true);
+  if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext !== false) {
+    return navigator.clipboard.writeText(text).then(() => true, () => execCopy(text));
+  }
+  return Promise.resolve(execCopy(text));
+}
+let toastTimer = null;
+function toast(html, ms){
+  const el = document.getElementById("toast");
+  el.innerHTML = html;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), ms || 2600);
+}
+function revealTried(id){
+  if (S.opened.indexOf(id) === -1) { S.opened.push(id); save("opened"); }
+  document.querySelectorAll('.tried[data-id="' + cssEsc(id) + '"]').forEach(b => { if (b.hidden) { b.hidden = false; b.classList.add("reveal"); } });
+}
+function cssEsc(s){ return String(s).replace(/["\\]/g, "\\$&"); }
+function isLibraryId(id){ return LIBRARY.some(c => c.id === id); }
+function doTry(p){
+  const url = p.mode === "chat" ? CONFIG.CHAT_URL : CONFIG.COWORK_URL;
+  const copied = copyText(p.text, true);
+  try { window.open(url, "_blank", "noopener"); } catch (e) {}
+  copied.then(ok => toast(ok ? (p.mode === "chat" ? MSG.tryChat : MSG.tryCowork) : MSG.tryFailed, 7000));
+  revealTried(p.id);
+  if (parseRoute().n === 5 && isLibraryId(p.id)) markDone(5, true);
+}
+function requestTry(id, mode){
+  const text = promptText(id);
+  if (!text) { toast(esc(MSG.emptyPrompt)); return; }
+  const p = { id: id, mode: mode || promptMode(id), text: text };
+  if (!S.explainer) { openExplainer(p); return; }
+  doTry(p);
+}
+let lastFocus = null;
+function openExplainer(p){
+  UI.pendingTry = p; lastFocus = document.activeElement;
+  const ov = document.getElementById("explainer"); ov.hidden = false;
+  document.getElementById("explainer-go").textContent = p.mode === "chat" ? "Got it — copy & open Copilot Chat" : "Got it — copy & open Copilot";
+  setTimeout(() => document.getElementById("explainer-go").focus(), 20);
+}
+function closeExplainer(go){
+  const ov = document.getElementById("explainer"); ov.hidden = true;
+  S.explainer = true; save("explainer");
+  const p = UI.pendingTry; UI.pendingTry = null;
+  if (lastFocus && lastFocus.focus && document.body.contains(lastFocus)) lastFocus.focus();
+  if (go && p) doTry(p);
+}
+function toggleTried(btn){
+  const id = btn.getAttribute("data-id");
+  const k = S.tried.indexOf(id);
+  if (k === -1) {
+    S.tried.push(id); save("tried");
+    let msg = MSG.triedOn;
+    if (promptMode(id) === "cowork" && !S.firstCowork) { S.firstCowork = true; save("firstCowork"); msg = MSG.firstCowork; }
+    if (isLibraryId(id) && parseRoute().n === 5) markDone(5, true);
+    toast(esc(msg), 3200);
+  } else {
+    S.tried.splice(k, 1); save("tried"); toast(esc(MSG.triedOff));
+  }
+  document.querySelectorAll('.tried[data-id="' + cssEsc(id) + '"]').forEach(b => b.setAttribute("aria-pressed", String(k === -1)));
+  updateProgressUI();
+}
+
+/* =====================================================================
+   EVENTS (delegated)
+   ===================================================================== */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-action]");
+  if (!t) return;
+  const a = t.getAttribute("data-action");
+  switch (a) {
+    case "copy": {
+      const text = promptText(t.getAttribute("data-id"));
+      if (!text) { toast(esc(MSG.emptyPrompt)); break; }
+      copyText(text).then(ok => toast(esc(ok ? MSG.copied : MSG.copyFailed), ok ? 2000 : 5000));
+      if (t.getAttribute("data-id") !== "qref") revealTried(t.getAttribute("data-id"));
+      break;
+    }
+    case "try": requestTry(t.getAttribute("data-id"), t.getAttribute("data-mode")); break;
+    case "tried": toggleTried(t); break;
+    case "explainer-go": closeExplainer(true); break;
+    case "explainer-cancel": closeExplainer(false); break;
+    case "complete": {
+      const n = +t.getAttribute("data-n");
+      markDone(n);
+      if (n < LESSONS.length) location.hash = "#lesson-" + (n + 1);
+      else location.hash = S.done.length === LESSONS.length ? "#finish" : "#lesson-" + (nextUnfinished() || 1);
+      break;
+    }
+    case "role": {
+      const r = t.getAttribute("data-role");
+      S.role = r; save("role");
+      document.querySelectorAll('[data-action="role"]').forEach(b => b.setAttribute("aria-pressed", String(b.getAttribute("data-role") === r)));
+      const note = document.getElementById("role-note"); if (note) note.textContent = roleNote(r);
+      break;
+    }
+    case "flip": {
+      const on = t.getAttribute("aria-pressed") !== "true";
+      t.setAttribute("aria-pressed", String(on));
+      t.querySelector(".flip-front").setAttribute("aria-hidden", String(on));
+      t.querySelector(".flip-back").setAttribute("aria-hidden", String(!on));
+      break;
+    }
+    case "quiz-answer": {
+      const q = UI.quiz; if (q.picked) break;
+      q.picked = t.getAttribute("data-v");
+      const right = q.picked === QUIZ[q.i].answer;
+      if (right) q.score++;
+      q.results[q.i] = right;
+      renderQuiz();
+      announce("quiz-live", (right ? "Right. " : "Not quite. It's ") + QUIZ[q.i].verdict + ": " + QUIZ[q.i].why);
+      const nx = document.getElementById("quiz-next"); if (nx) nx.focus();
+      break;
+    }
+    case "quiz-next": {
+      UI.quiz.i++; UI.quiz.picked = null; renderQuiz();
+      if (UI.quiz.i >= QUIZ.length) announce("quiz-live", "Your score: " + document.getElementById("quiz-score").textContent);
+      const f = document.querySelector("#quiz .qa, #quiz [data-action='quiz-restart']"); if (f) f.focus();
+      break;
+    }
+    case "quiz-restart": UI.quiz = { i: 0, score: 0, picked: null, results: [] }; renderQuiz(); { const f = document.querySelector("#quiz .qa"); if (f) f.focus(); } break;
+    case "sorter-example": {
+      UI.sorterText = SORTER.examples[+t.getAttribute("data-k")];
+      document.getElementById("sorter-input").value = UI.sorterText;
+      renderSorterResult();
+      break;
+    }
+    case "sorter-check": UI.sorterText = document.getElementById("sorter-input").value; renderSorterResult(); break;
+    case "builder-ex": UI.builder.ex = +t.getAttribute("data-k");
+      document.querySelectorAll('[data-action="builder-ex"]').forEach(b => b.setAttribute("aria-pressed", String(+b.getAttribute("data-k") === UI.builder.ex)));
+      renderBuilder(); break;
+    case "builder-toggle": { const k = t.getAttribute("data-k"); UI.builder.on[k] = !UI.builder.on[k]; renderBuilder();
+      const again = document.querySelector('[data-action="builder-toggle"][data-k="' + k + '"]'); if (again) again.focus(); break; }
+    case "builder-all": { const v = t.getAttribute("data-v") === "1"; ING_KEYS.forEach(k => { UI.builder.on[k] = v; }); renderBuilder();
+      const again = document.querySelector('[data-action="builder-all"][data-v="' + (v ? 1 : 0) + '"]'); if (again) again.focus(); break; }
+    case "lib-filter": UI.libFilter = t.getAttribute("data-role"); renderLibrary(); break;
+    case "open-cowork":
+      try { window.open(CONFIG.COWORK_URL, "_blank", "noopener"); } catch (err) {}
+      toast(MSG.openCowork, 5000); break;
+    case "print-qref": printQref(); break;
+    case "reset":
+      if (window.confirm(MSG.resetConfirm)) {
+        store.clear(); loadState();
+        UI.quiz = { i: 0, score: 0, picked: null, results: [] }; UI.sorterText = ""; UI.libFilter = null; UI.questions = [false, false, false, false];
+        if (location.hash && location.hash !== "#home") location.hash = "#home"; else render();
+        toast(esc(MSG.resetDone));
+      }
+      break;
+  }
+});
+document.addEventListener("change", e => {
+  const t = e.target, a = t.getAttribute && t.getAttribute("data-action");
+  if (a === "question") {
+    UI.questions[+t.getAttribute("data-k")] = t.checked;
+    t.closest(".check").classList.toggle("on", t.checked);
+    document.getElementById("qresult").textContent = questionsResult();
+  } else if (a === "checklist") {
+    const k = +t.getAttribute("data-k");
+    S.checklist = S.checklist.filter(x => x !== k); if (t.checked) S.checklist.push(k); save("checklist");
+    t.closest(".check").classList.toggle("on", t.checked);
+    document.querySelectorAll(".cl-count").forEach(c => { c.textContent = S.checklist.length + " of " + CHECKLIST.length + " done"; });
+  } else if (a === "role-select") {
+    S.role = t.value || null; save("role");
+    const r = parseRoute();
+    if (r.name === "lesson") {
+      UI.libFilter = null;
+      const view = document.getElementById("lesson-view");
+      const y = window.scrollY;
+      const L = lessonById(r.n);
+      const tmp = document.createElement("div");
+      tmp.innerHTML = renderLessonBody(r.n, L);
+      view.innerHTML = tmp.innerHTML;
+      afterLessonRender(r.n);
+      try { window.scrollTo(0, y); } catch (err) {}
+      toast(esc(S.role ? roleNote(S.role) : MSG.roleOther), 2600);
+    }
+  }
+});
+function renderLessonBody(n, L){
+  let h = '<header class="lesson-head"><p class="kicker"><span>Lesson ' + n + ' of ' + LESSONS.length + '</span><span aria-hidden="true">·</span><span>' + icon("clock") + ' ' + esc(L.minutes) + (n === 5 ? ", open-ended" : "") + '</span>' + (isDone(n) ? '<span class="tag tag-ok">Done ✓</span>' : '') + '</p>';
+  h += '<h1 id="page-h" tabindex="-1">' + esc(L.longTitle || L.title) + '</h1></header>';
+  L.blocks.forEach((b, i) => { h += renderBlock(b, n, i); });
+  return h + lessonNav(n);
+}
+document.addEventListener("input", e => {
+  const t = e.target, a = t.getAttribute && t.getAttribute("data-action");
+  if (a === "compose") { S.compose[t.getAttribute("data-k")] = t.value; save("compose"); renderCompose(); }
+  else if (a === "sorter-input") { UI.sorterText = t.value; }
+});
+document.addEventListener("keydown", e => {
+  const ov = document.getElementById("explainer");
+  if (!ov.hidden) {
+    if (e.key === "Escape") { e.preventDefault(); closeExplainer(false); return; }
+    if (e.key === "Tab") {
+      const f = Array.prototype.slice.call(ov.querySelectorAll("button"));
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && e.target && e.target.id === "sorter-input") {
+    e.preventDefault(); UI.sorterText = e.target.value; renderSorterResult();
+  }
+  if (e.key === "Escape") closeMenu();
+});
+document.getElementById("menu-btn").addEventListener("click", () => {
+  const sh = document.getElementById("shell"); if (!sh) return;
+  const open = !sh.classList.contains("menu-open");
+  sh.classList.toggle("menu-open", open);
+  document.getElementById("menu-btn").setAttribute("aria-expanded", String(open));
+  if (open) { const cur = document.querySelector('.rail-link[aria-current="page"]') || document.querySelector(".rail-link"); if (cur) cur.focus(); }
+});
+document.getElementById("explainer").addEventListener("click", e => { if (e.target.id === "explainer") closeExplainer(false); });
+
+function printQref(){
+  const root = document.documentElement;
+  root.classList.add("print-qr");
+  const done = () => { root.classList.remove("print-qr"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  try { window.print(); } catch (e) { done(); }
+}
+
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
